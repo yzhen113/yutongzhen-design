@@ -22,6 +22,10 @@
   transform: none;
 }
 
+.reveal[data-instant] .media {
+  transition: none;
+}
+
 /* Media sits above the shimmer so it fades in over it. */
 .media {
   position: relative;
@@ -48,6 +52,10 @@
 .reveal[data-loaded="true"] .loaderSlot {
   visibility: hidden;
   transition: visibility 0s 600ms;
+}
+
+.reveal[data-instant] .loaderSlot {
+  display: none;
 }
 
 @keyframes loader-in {

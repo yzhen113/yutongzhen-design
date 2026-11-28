@@ -1,13 +1,23 @@
 import Link from "next/link";
 import { ProjectMedia, ProjectMeta } from "@/components/ProjectCardParts";
+import { ProjectMorph } from "@/components/ProjectMorph";
 import { projects, type Project } from "@/lib/site";
 
 function ProjectCard({ project }: { project: Project }) {
   const body = (
     <>
-      <div className="overflow-hidden">
-        <ProjectMedia project={project} />
-      </div>
+      {project.href ? (
+        // Morphs into the case study hero when the card is opened.
+        <ProjectMorph href={project.href}>
+          <div className="overflow-hidden">
+            <ProjectMedia project={project} />
+          </div>
+        </ProjectMorph>
+      ) : (
+        <div className="overflow-hidden">
+          <ProjectMedia project={project} />
+        </div>
+      )}
       <ProjectMeta project={project} />
     </>
   );

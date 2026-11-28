@@ -734,3 +734,77 @@ button {
   .signature-stroke,
   .signature-tick { animation: none; stroke-dashoffset: 0; }
 }
+
+/* Thumbnail → case study hero morph (see ProjectMorph). The two sides have
+   different proportions, so both snapshots fill the moving frame and crop
+   instead of stretching. */
+::view-transition-group(.project-morph) {
+  /* Pure move + scale: the thumbnail grows and slides into the hero's place. */
+  animation-duration: 520ms;
+  /* Eases in: builds speed gently off the card, then glides a long way into place. */
+  animation-timing-function: cubic-bezier(0.5, 0, 0.15, 1);
+}
+::view-transition-image-pair(.project-morph) {
+  animation: none;
+}
+::view-transition-old(.project-morph),
+::view-transition-new(.project-morph) {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: center;
+  mix-blend-mode: normal;
+}
+/* The thumbnail stays solid underneath. The sharp hero fades in over it while
+   it's still moving, so the small snapshot never looks stretched and nothing
+   pops at the end. */
+::view-transition-old(.project-morph) {
+  animation: none;
+  opacity: 1;
+}
+::view-transition-new(.project-morph) {
+  animation: project-morph-land 520ms linear both;
+}
+@keyframes project-morph-land {
+  0%, 15% { opacity: 0; }
+  55%, 100% { opacity: 1; }
+}
+/* Never let a snapshot spill past the moving frame. */
+::view-transition-group(.project-morph) {
+  overflow: clip;
+}
+/* Dasher's card and hero arrange the three cards differently, so blending
+   them doubles the cards and the logo. Only the hero moves: it grows from the
+   card's spot as one picture. */
+::view-transition-old(project-dasher.project-morph) {
+  opacity: 0;
+}
+::view-transition-new(project-dasher.project-morph) {
+  animation: none;
+  opacity: 1;
+}
+
+/* The case study bar stays above the morph and shows at once, so the image
+   lands in place below it instead of flying over it. */
+::view-transition-group(case-header) {
+  z-index: 10;
+  animation: none;
+}
+::view-transition-new(case-header) {
+  animation: none;
+}
+
+/* The rest of the page crossfades underneath the morph. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

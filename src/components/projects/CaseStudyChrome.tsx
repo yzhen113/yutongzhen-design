@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { markHomeReturn } from "@/components/HomeScrollMemory";
 import { useScrollShrinkCover } from "@/components/projects/ScrollShrinkCover";
 
 const navItems = [
@@ -12,7 +13,11 @@ const navItems = [
 
 export function CaseStudyHeader({ title }: { title: string }) {
   return (
-    <header className="sticky top-0 z-50 w-full bg-[rgba(250,250,250,0.95)]">
+    <header
+      className="sticky top-0 z-50 w-full bg-[rgba(250,250,250,0.95)]"
+      // Its own layer in the page transition, so the hero morph slides in under it (see globals.css).
+      style={{ viewTransitionName: "case-header" }}
+    >
       <div
         className="relative grid items-center gap-x-5 px-3 py-2 min-[1200px]:px-5 min-[1200px]:py-[8px]"
         style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)" }}
@@ -23,7 +28,13 @@ export function CaseStudyHeader({ title }: { title: string }) {
 
         <nav className="hidden items-center gap-3.5 min-[1200px]:flex">
           {navItems.map((item) => (
-            <Link key={item.href} href={item.href} className="nav-link">
+            <Link
+              key={item.href}
+              href={item.href}
+              className="nav-link"
+              // Back home reopens where the reader was (see HomeScrollMemory).
+              {...(item.href === "/" ? { scroll: false, onClick: markHomeReturn } : {})}
+            >
               {item.label}
             </Link>
           ))}
@@ -31,6 +42,8 @@ export function CaseStudyHeader({ title }: { title: string }) {
 
         <Link
           href="/"
+          scroll={false}
+          onClick={markHomeReturn}
           aria-label="Close project"
           className="close-project-link absolute top-1/2 right-3 flex h-3.5 w-3.5 -translate-y-1/2 items-center justify-center min-[1200px]:right-5"
         >
