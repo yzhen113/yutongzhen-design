@@ -79,6 +79,26 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Text wraps so paragraphs don't end on a single orphaned word and line
+   lengths stay even. In the base layer, so a utility like text-balance can
+   still override it. */
+@layer base {
+  p,
+  li,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  blockquote,
+  figcaption,
+  dd,
+  dt {
+    text-wrap: pretty;
+  }
+}
+
 ::selection {
   color: var(--nav-active);
   background-color: transparent;
