@@ -154,8 +154,9 @@ export default function BumblePage() {
       <div className="relative flex w-full items-center justify-center bg-[#f2f2f2] px-0 py-0 min-[600px]:px-4 min-[600px]:py-10 min-[1200px]:h-[620px] min-[1200px]:px-0 min-[1200px]:py-0">
         {/* The morph targets the media box, which has the card's shape, so nothing re-crops mid-flight. */}
         <ProjectMorph href="/projects/bumble">
-          <div className="relative w-full max-w-[1020px] overflow-hidden">
-            <MediaReveal className="min-[600px]:hidden">
+          {/* Not positioned, so the loading shimmer spans the whole grey panel. */}
+          <div className="w-full max-w-[1020px] overflow-hidden">
+            <MediaReveal className="min-[600px]:hidden" panel>
               <Image
                 className="block aspect-[2992/1700] h-auto w-full object-contain"
                 src="/media/bumble/cover-mobile.png"
@@ -166,7 +167,7 @@ export default function BumblePage() {
                 sizes="(min-width: 600px) 1px, 100vw"
               />
             </MediaReveal>
-            <MediaReveal className="hidden min-[600px]:block">
+            <MediaReveal className="hidden min-[600px]:block" panel>
               <AutoplayVideo
                 className="block aspect-[2992/1700] h-auto w-full object-contain"
                 src="/media/buzz.mp4"

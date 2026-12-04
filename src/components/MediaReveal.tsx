@@ -65,12 +65,18 @@ export function MediaReveal({
   children,
   className,
   fill = false,
+  panel = false,
   video = "playable",
 }: {
   children: ReactNode;
   className?: string;
   /** Fill the positioned parent instead of sizing to the media. */
   fill?: boolean;
+  /**
+   * Spread the shimmer over the nearest positioned ancestor (e.g. a full-width
+   * hero panel) rather than just the media's own box.
+   */
+  panel?: boolean;
   video?: VideoReadiness;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -120,6 +126,7 @@ export function MediaReveal({
       data-loaded={loaded}
       data-instant={instant || undefined}
       data-fill={fill || undefined}
+      data-panel={panel || undefined}
     >
       <div className={styles.media}>{children}</div>
       <div className={styles.loaderSlot} role="progressbar" aria-label="Loading" aria-hidden={loaded} />
