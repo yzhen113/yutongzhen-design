@@ -192,7 +192,7 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
               <span className="whitespace-nowrap">
                 <ExternalLink href={site.links.cmu}>Carnegie Mellon</ExternalLink>.
               </span>{" "}
-              Previously, I designed @{" "}
+              Previously, design @{" "}
               <span className="whitespace-nowrap">
                 <ExternalLink href={site.links.doordash} scribble="short">DoorDash</ExternalLink>.
               </span>
