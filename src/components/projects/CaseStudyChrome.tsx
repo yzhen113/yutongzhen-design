@@ -6,8 +6,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "r
 import { useScrollShrinkCover } from "@/components/projects/ScrollShrinkCover";
 
 /**
- * A quiet bar that matches the home sidebar: a way back on the left, the
- * project's name in grey beside it. Escape also returns home.
+ * A quiet bar with the project's name on the left and a close mark on the
+ * right that returns home. Escape also returns home.
  */
 export function CaseStudyHeader({ title }: { title: string }) {
   const router = useRouter();
@@ -28,13 +28,19 @@ export function CaseStudyHeader({ title }: { title: string }) {
       // Its own layer in the page transition, so the hero morph slides in under it (see globals.css).
       style={{ viewTransitionName: "case-header" }}
     >
-      <div className="flex items-center gap-3 px-3 py-2 text-[14px] leading-[18.2px] tracking-[0.14px] min-[1200px]:px-5">
-        <Link href="/" className="nav-link shrink-0 gap-1.5">
-          <span aria-hidden>←</span>
-          Projects
+      <div className="relative flex items-center px-3 py-2 min-[1200px]:px-5">
+        <p className="min-w-0 flex-1 truncate pr-8 text-[14px] leading-[18.2px] tracking-[0.14px] text-foreground">
+          {title}
+        </p>
+        <Link
+          href="/"
+          aria-label="Close project"
+          className="close-project-link absolute top-1/2 right-3 flex h-3.5 w-3.5 -translate-y-1/2 items-center justify-center min-[1200px]:right-5"
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+            <path d="M1 1L13 13M13 1L1 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
         </Link>
-        <span aria-hidden className="h-3 w-px shrink-0 bg-black/15" />
-        <p className="min-w-0 flex-1 truncate text-black/45">{title}</p>
       </div>
     </header>
   );
@@ -81,6 +87,7 @@ export const cmuOutLoudSections = [
   { id: "research", label: "Research" },
   { id: "explorations", label: "Explorations" },
   { id: "design", label: "Design" },
+  { id: "branding", label: "Branding" },
   { id: "build", label: "Build" },
 ] as const;
 

@@ -726,3 +726,12 @@ button {
     animation: none !important;
   }
 }
+
+.close-project-link {
+  color: var(--foreground);
+  transition: color 160ms ease;
+}
+
+.close-project-link:hover {
+  color: var(--nav-active);
+}
