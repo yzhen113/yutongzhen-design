@@ -2,6 +2,11 @@
   position: relative;
 }
 
+/* Not positioned, so the shimmer sizes to the panel around it instead. */
+.reveal[data-panel] {
+  position: static;
+}
+
 .reveal[data-fill],
 .reveal[data-fill] .media {
   position: absolute;
