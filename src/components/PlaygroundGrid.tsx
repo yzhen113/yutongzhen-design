@@ -48,6 +48,10 @@ function PlaygroundCard({
  * order (row by row across the original three columns) and each goes into
  * whichever column is shorter so far, using the media's own proportions.
  */
+const SWAPS: [string, string][] = [
+  ["/media/playground/typography.mp4", "/media/playground/sketches-windmill.jpg"],
+];
+
 const twoColumns: PlaygroundItem[][] = (() => {
   const ordered: PlaygroundItem[] = [];
   const rows = Math.max(...playgroundColumns.map((column) => column.length));
@@ -62,6 +66,23 @@ const twoColumns: PlaygroundItem[][] = (() => {
     const target = heights[0] <= heights[1] ? 0 : 1;
     packed[target].push(item);
     heights[target] += item.media.height / item.media.width;
+  }
+  // Hand-picked swaps after packing: the two items trade places and every
+  // other item stays where the packing put it.
+  for (const [a, b] of SWAPS) {
+    const find = (src: string) => {
+      for (const column of packed) {
+        const index = column.findIndex((item) => item.media.src === src);
+        if (index >= 0) return { column, index };
+      }
+      return null;
+    };
+    const first = find(a);
+    const second = find(b);
+    if (!first || !second) continue;
+    const held = first.column[first.index];
+    first.column[first.index] = second.column[second.index];
+    second.column[second.index] = held;
   }
   return packed;
 })();

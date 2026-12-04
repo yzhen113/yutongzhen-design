@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The About page became Photography; keep old links working.
+  async redirects() {
+    return [{ source: "/about", destination: "/photography", permanent: false }];
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     // Case study exports are very high-res; keep sharp output quality high

@@ -5,18 +5,18 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { ProjectMedia, ProjectMeta } from "@/components/ProjectCardParts";
 import { ProjectMorph } from "@/components/ProjectMorph";
+import { useHomeScrollMemory } from "@/components/HomeScrollMemory";
 import { filterFromPath, type ProjectFilter } from "@/components/SidebarShell";
-import { projects, type Project } from "@/lib/site";
+import { listedProjects as projects, type Project } from "@/lib/site";
 
 /** Order on the All view: evenly spaced, with product and experience work mixed. */
 const ALL_ORDER = [
   "/projects/dasher",
-  "/projects/bumble",
   "/projects/cmu-out-loud",
+  "/projects/bumble",
   "/projects/turning-toward",
   "/projects/tom",
   "/projects/cmused",
-  "/projects/hybrid-exhibition-james-jean",
 ];
 
 function projectsFor(filter: ProjectFilter): Project[] {
@@ -72,14 +72,16 @@ function Card({
 
 /** Home, Product and Experience: the project grid (the sidebar comes from the route group's layout). */
 export function SidebarHome() {
-  const filter = filterFromPath(usePathname()) ?? "all";
+  const pathname = usePathname();
+  const filter = filterFromPath(pathname) ?? "all";
+  useHomeScrollMemory(pathname);
   const [hovered, setHovered] = useState<string | null>(null);
 
   return (
     <>
       <h1 className="sr-only">{headingFor(filter)}</h1>
       {/* One card per row at every width, so each spans the whole column beside the sidebar. */}
-      <div className="grid grid-cols-1 gap-y-[33px]">
+      <div className="project-grid grid grid-cols-1 gap-y-[33px]">
         {projectsFor(filter).map((project) => (
           <Card
             key={project.title}

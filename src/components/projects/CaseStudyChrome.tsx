@@ -4,19 +4,23 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { useScrollShrinkCover } from "@/components/projects/ScrollShrinkCover";
+import { homeReturnPath, markHomeReturn } from "@/components/HomeScrollMemory";
 
 /**
  * A quiet bar with the project's name on the left and a close mark on the
- * right that returns home. Escape also returns home.
+ * right that returns to the grid it was opened from. Escape does too.
  */
 export function CaseStudyHeader({ title }: { title: string }) {
   const router = useRouter();
+  // Where the close mark leads: the grid page this project was opened from.
+  const [backHref, setBackHref] = useState("/");
+  useEffect(() => setBackHref(homeReturnPath()), []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
       if (document.fullscreenElement) return;
-      router.push("/");
+      router.push(markHomeReturn(), { scroll: false });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -33,7 +37,10 @@ export function CaseStudyHeader({ title }: { title: string }) {
           {title}
         </p>
         <Link
-          href="/"
+          href={backHref}
+          scroll={false}
+          // Back to the grid the project was opened from, at the same spot (see HomeScrollMemory).
+          onClick={markHomeReturn}
           aria-label="Close project"
           className="close-project-link absolute top-1/2 right-3 flex h-3.5 w-3.5 -translate-y-1/2 items-center justify-center min-[1200px]:right-5"
         >

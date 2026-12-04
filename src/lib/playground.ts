@@ -19,7 +19,7 @@ export const playgroundColumns: PlaygroundItem[][] = [
         type: "image",
         src: "/media/playground/map-of-moving.jpg",
         width: 2048,
-        height: 1365,
+        height: 1329,
       },
     },
     {
@@ -85,6 +85,15 @@ export const playgroundColumns: PlaygroundItem[][] = [
         src: "/media/playground/typography.mp4",
         width: 1920,
         height: 1080,
+      },
+    },
+    {
+      alt: "Hand-lettered phrase \"Here's to the crazy ones\" inked in black on tracing paper over a cutting mat",
+      media: {
+        type: "image",
+        src: "/media/playground/crazy-ones-lettering-v2.jpg",
+        width: 2000,
+        height: 1415,
       },
     },
     {

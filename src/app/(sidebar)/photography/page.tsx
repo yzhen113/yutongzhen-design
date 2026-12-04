@@ -1,54 +1,11 @@
 import Image from "next/image";
 import { RecentTravelsMark } from "@/components/RecentTravelsMark";
-import { site } from "@/lib/site";
 
 export const metadata = {
-  title: "Yutong Zhen - About",
+  title: "Yutong Zhen - Photography",
   description:
     "Yutong Zhen is an interaction designer studying Design, HCI, and Physical Computing at Carnegie Mellon. Previously designing at DoorDash.",
 };
-
-function StudyLinks() {
-  return (
-    <>
-      <a
-        className="plain-link"
-        href={site.links.design}
-        target="_blank"
-        rel="noreferrer"
-      >
-        Design
-      </a>
-      ,{" "}
-      <a
-        className="plain-link"
-        href={site.links.hci}
-        target="_blank"
-        rel="noreferrer"
-      >
-        HCI
-      </a>
-      ,{" "}
-      <a
-        className="plain-link"
-        href={site.links.physicalComputing}
-        target="_blank"
-        rel="noreferrer"
-      >
-        Physical Computing
-      </a>{" "}
-      @ Carnegie Mellon. Previously, designing @{" "}
-      <a
-        className="plain-link"
-        href={site.links.doordash}
-        target="_blank"
-        rel="noreferrer"
-      >
-        DoorDash
-      </a>
-    </>
-  );
-}
 
 const TRAVEL_LEFT = [
   {
@@ -82,6 +39,16 @@ const TRAVEL_LEFT = [
     width: 2048,
     height: 1365,
     portrait: false,
+  },
+  {
+    src: "/media/about/travel-yosemite.jpg",
+    alt: "Half Dome above a pine forest and meadow in Yosemite",
+    title: "Yosemite",
+    width: 1365,
+    height: 2048,
+    portrait: true,
+    // Cropped to end level with the last two photos on the right.
+    fill: true,
   },
 ] as const;
 
@@ -118,6 +85,22 @@ const TRAVEL_RIGHT = [
     height: 3072,
     portrait: true,
   },
+  {
+    src: "/media/about/travel-temple.jpg",
+    alt: "Curved temple roof ridges with carved figures and orange tiles against a blue sky",
+    title: "孔廟",
+    width: 2048,
+    height: 1153,
+    portrait: false,
+  },
+  {
+    src: "/media/about/travel-hualien.jpg",
+    alt: "Green cliffs dropping into a turquoise sea along the Hualien coast",
+    title: "Hualien",
+    width: 2048,
+    height: 1365,
+    portrait: false,
+  },
 ] as const;
 
 function TravelPhoto({
@@ -127,6 +110,9 @@ function TravelPhoto({
   width,
   height,
   portrait,
+  fill = false,
+  priority = false,
+  sizes = "(max-width: 809px) 100vw, 50vw",
 }: {
   src: string;
   alt: string;
@@ -134,18 +120,27 @@ function TravelPhoto({
   width: number;
   height: number;
   portrait: boolean;
+  /** Stretch to the rest of the column's height instead of a fixed ratio. */
+  fill?: boolean;
+  priority?: boolean;
+  sizes?: string;
 }) {
+  // A filling photo keeps its own ratio in the single phone column.
+  const shape = fill
+    ? "aspect-[2/3] min-[810px]:aspect-auto min-[810px]:flex-1"
+    : portrait
+      ? "aspect-[2/3]"
+      : "aspect-[3/2]";
   return (
-    <figure
-      className={`group relative w-full overflow-hidden ${portrait ? "aspect-[2/3]" : "aspect-[3/2]"}`}
-    >
+    <figure className={`group relative w-full overflow-hidden ${shape}`}>
       <Image
         src={src}
         alt={alt}
         width={width}
         height={height}
-        className="h-full w-full object-cover"
-        sizes="(max-width: 809px) 100vw, 50vw"
+        className={`${fill ? "absolute inset-0 " : ""}h-full w-full object-cover`}
+        sizes={sizes}
+        priority={priority}
         quality={95}
       />
       {title ? (
@@ -157,49 +152,26 @@ function TravelPhoto({
   );
 }
 
-/** About, laid out for the sidebar's content column (the sidebar comes from the layout). */
+/** Photography, laid out for the sidebar's content column (the sidebar comes from the layout). */
 export default function AboutPage() {
   return (
     <>
-      <h1 className="sr-only">About</h1>
+      <h1 className="sr-only">Photography</h1>
 
-      <div className="grid gap-5 min-[1100px]:grid-cols-2">
-        <div className="relative aspect-[3/2] w-full overflow-hidden">
-          <Image
-            src="/media/about/hero.jpg"
-            alt="Yutong Zhen standing in the snow"
-            width={2048}
-            height={1365}
-            priority
-            className="h-full w-full object-cover"
-            sizes="(max-width: 999px) 100vw, (max-width: 1099px) 70vw, 35vw"
-            quality={95}
-          />
-        </div>
-
-        <div className="flex max-w-[453px] flex-col gap-[17px] text-[14px] leading-[18.2px] tracking-[0.14px] text-foreground">
-          <p>Hello again!</p>
-          <p>
-            My name is Yutong Zhen. I am a interaction designer interested in
-            translating the expanding role of technology into intuitive,
-            meaningful, and fun user interfaces.
-          </p>
-          <p>
-            Currently, I&apos;m studying <StudyLinks />
-          </p>
-          <p>
-            Outside of studio, I enjoy traveling around the world searching for
-            good food, and taking photos on my Fujifilm X-S20.
+      <section>
+        {/* Heading on the left, camera credit on the right. The credit drops 4px
+            so its baseline meets the bottom of the handwritten "TRAVELS". */}
+        <div className="flex items-end justify-between gap-3">
+          <RecentTravelsMark />
+          <p className="translate-y-[4px] text-right text-[14px] leading-[18.2px] tracking-[0.14px] text-[#7e7e7e]">
+            Shot on Fujifilm X-S20 &amp; Sony RX100 VII
           </p>
         </div>
-      </div>
-
-      <section className="hidden pt-[99px] min-[810px]:block">
-        <RecentTravelsMark />
-        <div className="mt-3 grid grid-cols-2 gap-5">
+        {/* Two columns from 810px; one on phones. */}
+        <div className="mt-3 grid grid-cols-1 gap-5 min-[810px]:grid-cols-2">
           <div className="flex flex-col gap-5">
-            {TRAVEL_LEFT.map((photo) => (
-              <TravelPhoto key={photo.src} {...photo} />
+            {TRAVEL_LEFT.map((photo, index) => (
+              <TravelPhoto key={photo.src} {...photo} priority={index === 0} />
             ))}
           </div>
           <div className="flex flex-col gap-5">
