@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useLayoutEffect, useRef, type MouseEvent } from "react";
 import { LinkCircle } from "@/components/LinkCircle";
 import { LinkScribble } from "@/components/LinkScribble";
 import { Signature } from "@/components/Signature";
 import { PittsburghClock } from "@/components/PittsburghClock";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
 import { listedProjects as projects, site, type ProjectCategory } from "@/lib/site";
 
 export type ProjectFilter = "all" | ProjectCategory;
@@ -31,9 +34,93 @@ export function filterFromPath(pathname: string): ProjectFilter | null {
   return null;
 }
 
-/** Lets the stylesheet fade project cards in, not slide them, when the grid's filter changes (see globals.css). */
-function markFilterSwitch() {
-  document.documentElement.dataset.morph = "filter";
+/**
+ * Tells the stylesheet how to animate a change of the grid's filter (see
+ * globals.css): "filter" slides cards into their new order; "filter-swap"
+ * crossfades, for Product and Experience, which share no projects.
+ */
+function markFilterSwitch(from: string, to: string) {
+  const a = filterFromPath(from);
+  const b = filterFromPath(to);
+  const swap = a !== null && b !== null && a !== "all" && b !== "all" && a !== b;
+  document.documentElement.dataset.morph = swap ? "filter-swap" : "filter";
+}
+
+/**
+ * Safari snapshots a playing <video> poorly (it can drop out instead of
+ * fading or sliding with its card). Lay a still of each visible video's
+ * current frame over it for the outgoing snapshot; returns a function that
+ * takes the stills away again, before the new grid is captured live.
+ */
+function freezeVideos(): () => void {
+  const stills: HTMLCanvasElement[] = [];
+  for (const video of document.querySelectorAll<HTMLVideoElement>(".filter-card video")) {
+    const box = video.getBoundingClientRect();
+    const parent = video.parentElement;
+    if (!parent || box.height === 0 || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) continue;
+    const still = document.createElement("canvas");
+    still.width = video.videoWidth;
+    still.height = video.videoHeight;
+    try {
+      still.getContext("2d")?.drawImage(video, 0, 0);
+    } catch {
+      continue;
+    }
+    const top = box.top - parent.getBoundingClientRect().top;
+    still.setAttribute("aria-hidden", "true");
+    still.style.cssText = `position:absolute;left:0;top:${top}px;width:${box.width}px;height:${box.height}px;pointer-events:none`;
+    if (getComputedStyle(parent).position === "static") parent.style.position = "relative";
+    parent.appendChild(still);
+    stills.push(still);
+  }
+  return () => stills.forEach((still) => still.remove());
+}
+
+/**
+ * Switching between All, Product and Experience keeps the same grid mounted
+ * (see HomeGridSlot), so nothing on the React side starts a view transition.
+ * Start one here around the navigation, and let it capture the new grid once
+ * the new path has rendered.
+ */
+function useFilterSwitch(pathname: string) {
+  const router = useRouter();
+  const rendered = useRef<(() => void) | null>(null);
+
+  useLayoutEffect(() => {
+    const done = rendered.current;
+    rendered.current = null;
+    if (!done) return;
+    // Cards that just joined are new <img>s. Safari captures the new grid
+    // before they decode and would fade in empty boxes, so wait for them
+    // (briefly; the old frame stays on screen meanwhile).
+    const images = [...document.querySelectorAll<HTMLImageElement>(".filter-card img")];
+    const decoded = Promise.all(images.map((img) => img.decode().catch(() => {})));
+    const cap = new Promise((resolve) => window.setTimeout(resolve, 400));
+    void Promise.race([decoded, cap]).then(done);
+  }, [pathname]);
+
+  return (href: string, scroll: boolean) => (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    markFilterSwitch(pathname, href);
+    // From another page (e.g. Photography), or without the API, the link
+    // navigates as usual.
+    if (!filterFromPath(pathname) || href === pathname || !document.startViewTransition) return;
+    event.preventDefault();
+    const thaw = freezeVideos();
+    document.startViewTransition(
+      () =>
+        new Promise<void>((resolve) => {
+          thaw();
+          const done = () => {
+            window.clearTimeout(fallback);
+            resolve();
+          };
+          const fallback = window.setTimeout(done, 1500);
+          rendered.current = done;
+          router.push(href, { scroll });
+        }),
+    );
+  };
 }
 
 function sectionFromPath(pathname: string): Section {
@@ -157,134 +244,142 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const section = sectionFromPath(pathname);
   const filter = filterFromPath(pathname);
+  const switchFilter = useFilterSwitch(pathname);
 
   return (
-    <div className="px-3 min-[1000px]:grid min-[1000px]:grid-cols-[minmax(260px,320px)_minmax(0,1fr)] min-[1000px]:gap-x-5 min-[1000px]:px-5">
-      <aside className="sidebar-aside flex flex-col gap-10 pt-3 pb-12 min-[1000px]:sticky min-[1000px]:top-0 min-[1000px]:h-screen min-[1000px]:justify-between min-[1000px]:overflow-y-auto min-[1000px]:pb-5 min-[1000px]:-mx-3 min-[1000px]:px-3">
-        <div className="flex flex-col gap-10">
-          {/* Name on the left, Pittsburgh time on the right of the same row. */}
-          <div className="flex items-start justify-between gap-3 pt-[3px]">
-            <NameMark />
-            <div className="whitespace-nowrap">
-              <PittsburghClock />
+    <>
+      {/* Below 1000px the sidebar is hidden and the live site's header and footer take its place. */}
+      <SiteHeader />
+      <div className="px-3 min-[1000px]:grid min-[1000px]:grid-cols-[minmax(260px,320px)_minmax(0,1fr)] min-[1000px]:gap-x-5 min-[1000px]:px-5">
+        <aside className="sidebar-aside hidden flex-col gap-10 pt-3 pb-12 min-[1000px]:flex min-[1000px]:sticky min-[1000px]:top-0 min-[1000px]:h-screen min-[1000px]:justify-between min-[1000px]:overflow-y-auto min-[1000px]:pb-5 min-[1000px]:-mx-3 min-[1000px]:px-3">
+          <div className="flex flex-col gap-10">
+            {/* Name on the left, Pittsburgh time on the right of the same row. */}
+            <div className="flex items-start justify-between gap-3 pt-[3px]">
+              <NameMark />
+              <div className="whitespace-nowrap">
+                <PittsburghClock />
+              </div>
             </div>
-          </div>
 
-          <div className="flex flex-col gap-3 pt-[60px] min-[1000px]:pt-10">
-            <p>
-              I design meaningful human experiences that integrate digital and
-              physical systems. At the moment, I&apos;m interested in translating
-              the expanding role of technology into intuitive and meaningful
-              user interfaces.
-            </p>
-            <p>
-              {/* Each link stays on one line with the punctuation after it, so a
-                  comma or period never starts a line. */}
-              Currently, I&apos;m studying{" "}
-              <span className="whitespace-nowrap">
-                <ExternalLink href={site.links.design} scribble="circle">Design</ExternalLink>,
-              </span>{" "}
-              <span className="whitespace-nowrap">
-                <ExternalLink href={site.links.hci} scribble="circle">HCI</ExternalLink>,
-              </span>{" "}
-              <ExternalLink href={site.links.physicalComputing} scribble="circle">Physical Computing</ExternalLink>{" "}
-              @{" "}
-              <span className="whitespace-nowrap">
-                <ExternalLink href={site.links.cmu}>Carnegie Mellon</ExternalLink>.
-              </span>{" "}
-              Previously, design @{" "}
-              <span className="whitespace-nowrap">
-                <ExternalLink href={site.links.doordash} scribble="short">DoorDash</ExternalLink>.
-              </span>
-            </p>
-          </div>
-
-          <nav aria-label="Primary" className="flex flex-col gap-1">
-            <div className="mb-1.5">
-              <Label>Navigate</Label>
+            <div className="flex flex-col gap-3 pt-[60px] min-[1000px]:pt-10">
+              <p>
+                I design meaningful human experiences that integrate digital and
+                physical systems. At the moment, I&apos;m interested in translating
+                the expanding role of technology into intuitive and meaningful
+                user interfaces.
+              </p>
+              <p>
+                {/* Each link stays on one line with the punctuation after it, so a
+                    comma or period never starts a line. */}
+                Currently, I&apos;m studying{" "}
+                <span className="whitespace-nowrap">
+                  <ExternalLink href={site.links.design} scribble="circle">Design</ExternalLink>,
+                </span>{" "}
+                <span className="whitespace-nowrap">
+                  <ExternalLink href={site.links.hci} scribble="circle">HCI</ExternalLink>,
+                </span>{" "}
+                <ExternalLink href={site.links.physicalComputing} scribble="circle">Physical Computing</ExternalLink>{" "}
+                @{" "}
+                <span className="whitespace-nowrap">
+                  <ExternalLink href={site.links.cmu}>Carnegie Mellon</ExternalLink>.
+                </span>{" "}
+                Previously, design @{" "}
+                <span className="whitespace-nowrap">
+                  <ExternalLink href={site.links.doordash} scribble="short">DoorDash</ExternalLink>.
+                </span>
+              </p>
             </div>
-            <Link
-              href="/"
-              onClick={markFilterSwitch}
-              className="nav-link w-fit"
-              // Blue only while showing every project; a selected filter takes the highlight.
-              data-active={section === "projects" && (filter === "all" || filter === null)}
-              // On Product or Experience the pencil stays, in black (see globals.css).
-              data-within={section === "projects"}
-            >
-              Projects
-              <NavIcon name="pencil" />
-            </Link>
-            <div className="flex flex-col gap-1 border-l border-black/10 pl-3">
-              {filters.map((item) => {
-                const selected = filter === item.id;
-                return (
-                  <Link
-                    key={item.id}
-                    href={item.href}
-                    scroll={false}
-                    onClick={markFilterSwitch}
-                    aria-current={selected ? "page" : undefined}
-                    className={[
-                      "flex w-fit items-start gap-1 transition-colors hover:text-[var(--nav-active)]",
-                      selected ? "!text-[var(--nav-active)]" : "!text-foreground hover:!text-[var(--nav-active)]",
-                    ].join(" ")}
-                  >
-                    {item.label}
-                    <sup className="pt-[2px] text-[10px] leading-[10px] tabular-nums">
-                      {countFor(item.id)}
-                    </sup>
-                  </Link>
-                );
-              })}
-            </div>
-            <Link
-              href="/photography"
-              className="nav-link w-fit"
-              data-active={section === "photography"}
-              aria-current={section === "photography" ? "page" : undefined}
-            >
-              Photography
-              <NavIcon name="camera" />
-            </Link>
-            <Link
-              href="/playground"
-              className="nav-link w-fit"
-              data-active={section === "playground"}
-              aria-current={section === "playground" ? "page" : undefined}
-            >
-              Playground
-              <NavIcon name="spiral" />
-            </Link>
-          </nav>
-        </div>
 
-        <div className="relative flex flex-col gap-3">
-          <Polaroid show={section === "photography"} />
-          <div className="h-px bg-black/10" />
-          <a className="footer-link w-fit" href={`mailto:${site.email}`}>
-            {site.email}
-          </a>
-          <div className="flex flex-wrap gap-x-3 gap-y-1">
-            {socialLinks.map((link) => (
-              <a
-                key={link.label}
-                className="footer-link"
-                href={link.href}
-                target="_blank"
-                rel="noreferrer"
+            <nav aria-label="Primary" className="flex flex-col gap-1">
+              <div className="mb-1.5">
+                <Label>Navigate</Label>
+              </div>
+              <Link
+                href="/"
+                onClick={switchFilter("/", true)}
+                className="nav-link w-fit"
+                // Blue only while showing every project; a selected filter takes the highlight.
+                data-active={section === "projects" && (filter === "all" || filter === null)}
+                // On Product or Experience the pencil stays, in black (see globals.css).
+                data-within={section === "projects"}
               >
-                {link.label}
-              </a>
-            ))}
+                Projects
+                <NavIcon name="pencil" />
+              </Link>
+              <div className="flex flex-col gap-1 border-l border-black/10 pl-3">
+                {filters.map((item) => {
+                  const selected = filter === item.id;
+                  return (
+                    <Link
+                      key={item.id}
+                      href={item.href}
+                      scroll={false}
+                      onClick={switchFilter(item.href, false)}
+                      aria-current={selected ? "page" : undefined}
+                      className={[
+                        "flex w-fit items-start gap-1 transition-colors hover:text-[var(--nav-active)]",
+                        selected ? "!text-[var(--nav-active)]" : "!text-foreground hover:!text-[var(--nav-active)]",
+                      ].join(" ")}
+                    >
+                      {item.label}
+                      <sup className="pt-[2px] text-[10px] leading-[10px] tabular-nums">
+                        {countFor(item.id)}
+                      </sup>
+                    </Link>
+                  );
+                })}
+              </div>
+              <Link
+                href="/photography"
+                className="nav-link w-fit"
+                data-active={section === "photography"}
+                aria-current={section === "photography" ? "page" : undefined}
+              >
+                Photography
+                <NavIcon name="camera" />
+              </Link>
+              <Link
+                href="/playground"
+                className="nav-link w-fit"
+                data-active={section === "playground"}
+                aria-current={section === "playground" ? "page" : undefined}
+              >
+                Playground
+                <NavIcon name="spiral" />
+              </Link>
+            </nav>
           </div>
-        </div>
-      </aside>
 
-      {/* Top padding matches the 20px side margins. */}
-      <main className="pb-24 min-[1000px]:border-l min-[1000px]:border-black/10 min-[1000px]:pt-5 min-[1000px]:pl-5">
-        {children}
-      </main>
-    </div>
+          <div className="relative flex flex-col gap-3">
+            <Polaroid show={section === "photography"} />
+            <div className="h-px bg-black/10" />
+            <a className="footer-link w-fit" href={`mailto:${site.email}`}>
+              {site.email}
+            </a>
+            <div className="flex flex-wrap gap-x-3 gap-y-1">
+              {socialLinks.map((link) => (
+                <a
+                  key={link.label}
+                  className="footer-link"
+                  href={link.href}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </aside>
+
+        {/* Top padding matches the 20px side margins. */}
+        <main className="min-[1000px]:border-l min-[1000px]:border-black/10 min-[648px]:pt-[140px] min-[1000px]:pt-5 min-[1000px]:pb-24 min-[1000px]:pl-5">
+          {children}
+        </main>
+      </div>
+      <div className="min-[1000px]:hidden">
+        <SiteFooter />
+      </div>
+    </>
   );
 }

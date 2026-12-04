@@ -150,10 +150,13 @@ export default function BumblePage() {
     <div className="min-h-screen overflow-x-clip bg-white">
       <CaseStudyHeader title="BUZZ Signal" />
 
-      {/* Hero — cover video (logo included in video); phones get the static cover instead */}
-      <div className="relative flex w-full items-center justify-center bg-[#f2f2f2] px-0 py-0 min-[600px]:px-4 min-[600px]:py-10 min-[1200px]:h-[620px] min-[1200px]:px-0 min-[1200px]:py-0">
-        {/* The morph targets the media box, which has the card's shape, so nothing re-crops mid-flight. */}
-        <ProjectMorph href="/projects/bumble">
+      {/* Hero — cover video (logo included in video); phones get the static cover instead.
+          The panel is the media's grey, and the video's edges fade into it (hero-media-feather),
+          since browsers render a video's grey a shade differently. */}
+      {/* Like Dasher, the morph takes the whole grey panel: the card grows out into it as one
+          picture, so the video's own edge never shows against the panel mid-flight (see globals.css). */}
+      <ProjectMorph href="/projects/bumble">
+        <div className="relative flex w-full items-center justify-center bg-[#f2f2f2] px-0 py-0 min-[600px]:px-4 min-[600px]:py-10 min-[1200px]:h-[620px] min-[1200px]:px-0 min-[1200px]:py-0">
           {/* Not positioned, so the loading shimmer spans the whole grey panel. */}
           <div className="w-full max-w-[1020px] overflow-hidden">
             <MediaReveal className="min-[600px]:hidden" panel>
@@ -169,15 +172,15 @@ export default function BumblePage() {
             </MediaReveal>
             <MediaReveal className="hidden min-[600px]:block" panel>
               <AutoplayVideo
-                className="block aspect-[2992/1700] h-auto w-full object-contain"
+                className="hero-media-feather block aspect-[2992/1700] h-auto w-full object-contain"
                 src="/media/buzz.mp4"
                 poster="/media/buzz-poster.jpg"
                 preload="auto"
               />
             </MediaReveal>
           </div>
-        </ProjectMorph>
-      </div>
+        </div>
+      </ProjectMorph>
 
       <div className="relative mx-auto w-full max-w-[1440px] overflow-x-clip">
         {/* Fixed sidebar — desktop only (≥1200px). Bottom pad keeps gap above More projects. */}

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { AutoplayVideo } from "@/components/AutoplayVideo";
 import { playgroundColumns, type PlaygroundItem } from "@/lib/playground";
+import { pageHeadingClass } from "@/lib/pageHeading";
 
 function PlaygroundCard({
   item,
@@ -97,7 +98,7 @@ export function PlaygroundGrid({ inSidebar = false }: { inSidebar?: boolean }) {
   return (
     <section className="w-full">
       {inSidebar ? (
-        <h1 className="sr-only">Playground</h1>
+        <h1 className={pageHeadingClass}>Playground</h1>
       ) : (
         <div className="px-3 pt-[140px] pb-5 min-[1100px]:px-5 min-[1100px]:pt-[160px]">
           <h1 className="text-[26px] font-medium leading-[31.2px] tracking-[-1.04px] text-foreground min-[1100px]:text-[28px] min-[1100px]:leading-[33.6px] min-[1100px]:tracking-[-1.12px]">

@@ -7,12 +7,12 @@ import { useScrollShrinkCover } from "@/components/projects/ScrollShrinkCover";
 import { homeReturnPath, markHomeReturn } from "@/components/HomeScrollMemory";
 
 /**
- * A quiet bar with the project's name on the left and a close mark on the
- * right that returns to the grid it was opened from. Escape does too.
+ * A quiet bar with the project's name, led by a back chevron on the
+ * left that returns to the grid it was opened from. Escape does too.
  */
 export function CaseStudyHeader({ title }: { title: string }) {
   const router = useRouter();
-  // Where the close mark leads: the grid page this project was opened from.
+  // Where Back leads: the grid page this project was opened from.
   const [backHref, setBackHref] = useState("/");
   useEffect(() => setBackHref(homeReturnPath()), []);
 
@@ -32,22 +32,22 @@ export function CaseStudyHeader({ title }: { title: string }) {
       // Its own layer in the page transition, so the hero morph slides in under it (see globals.css).
       style={{ viewTransitionName: "case-header" }}
     >
-      <div className="relative flex items-center px-3 py-2 min-[1200px]:px-5">
-        <p className="min-w-0 flex-1 truncate pr-8 text-[14px] leading-[18.2px] tracking-[0.14px] text-foreground">
-          {title}
-        </p>
+      <div className="flex items-center px-3 py-2 min-[1200px]:px-5">
         <Link
           href={backHref}
           scroll={false}
           // Back to the grid the project was opened from, at the same spot (see HomeScrollMemory).
           onClick={markHomeReturn}
-          aria-label="Close project"
-          className="close-project-link absolute top-1/2 right-3 flex h-3.5 w-3.5 -translate-y-1/2 items-center justify-center min-[1200px]:right-5"
+          aria-label="Back"
+          className="close-project-link -ml-1 mr-1.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center"
         >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-            <path d="M1 1L13 13M13 1L1 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <svg width="8" height="13" viewBox="0 0 8 13" fill="none" aria-hidden>
+            <path d="M6.5 1.5L1.5 6.5l5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </Link>
+        <p className="min-w-0 flex-1 truncate text-[14px] leading-[18.2px] tracking-[0.14px] text-foreground">
+          {title}
+        </p>
       </div>
     </header>
   );

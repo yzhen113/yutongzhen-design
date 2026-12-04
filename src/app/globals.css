@@ -110,6 +110,20 @@ a {
 }
 
 /* Safari draws a native play overlay on <video> even without controls. */
+/* A hero video on a grey panel: fade its outer edges into the panel, so a
+   browser's slightly different rendering of the video's grey leaves no
+   visible seam (e.g. the BUZZ Signal hero, wider panel than video). */
+.hero-media-feather {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
+    linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
+    linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent);
+  mask-composite: intersect;
+}
+
 .autoplay-video {
   pointer-events: none;
 }
@@ -862,6 +876,9 @@ button {
 @keyframes signature-draw {
   to { stroke-dashoffset: 0; }
 }
+/* Already drawn this page load: a copy shown later (window resized across a breakpoint) doesn't replay. */
+[data-signature-drawn] .signature-stroke,
+[data-signature-drawn] .signature-tick { animation: none; stroke-dashoffset: 0; }
 @media (prefers-reduced-motion: reduce) {
   .signature-stroke,
   .signature-tick { animation: none; stroke-dashoffset: 0; }
@@ -906,22 +923,27 @@ button {
   overflow: clip;
 }
 /* Dasher's card and hero arrange the three cards differently, so blending
-   them doubles the cards and the logo. Only the hero moves: it grows from the
-   card's spot as one picture. */
-::view-transition-old(project-dasher.project-morph) {
+   them doubles the cards and the logo. BUZZ's hero is its whole grey panel,
+   wider than the card's video. For both, only the hero moves: it grows from
+   the card's spot as one picture. */
+::view-transition-old(project-dasher.project-morph),
+::view-transition-old(project-bumble.project-morph) {
   opacity: 0;
 }
-::view-transition-new(project-dasher.project-morph) {
+::view-transition-new(project-dasher.project-morph),
+::view-transition-new(project-bumble.project-morph) {
   animation: none;
   opacity: 1;
 }
 /* On the way back it's the reverse: the hero shrinks into the card's spot as
    one picture, and the card only takes over at the very end. */
-html[data-morph="back"]::view-transition-old(project-dasher.project-morph) {
+html[data-morph="back"]::view-transition-old(project-dasher.project-morph),
+html[data-morph="back"]::view-transition-old(project-bumble.project-morph) {
   animation: none;
   opacity: 1;
 }
-html[data-morph="back"]::view-transition-new(project-dasher.project-morph) {
+html[data-morph="back"]::view-transition-new(project-dasher.project-morph),
+html[data-morph="back"]::view-transition-new(project-bumble.project-morph) {
   animation: project-morph-settle 520ms linear both;
 }
 @keyframes project-morph-settle {
@@ -946,29 +968,87 @@ html[data-morph="back"]::view-transition-new(project-dasher.project-morph) {
   to { opacity: 0; }
 }
 
-/* Switching between All, Product and Experience: crossfading the whole page
-   ghosts the old grid over the new one, so a card that's on both lists seems
-   to slide. The grid gets its own snapshot instead: the old list fades out
-   quickly, then the new one fades in, and the sidebar stays put. */
-html[data-morph="filter"] .project-grid {
-  view-transition-name: project-grid;
+/* Switching between All, Product and Experience. Each card is its own
+   snapshot (--filter-card, set in SidebarHome). Cards on both lists slide to
+   their new place (the same live card: the grid stays mounted, see
+   HomeGridSlot). A card leaving slides up and out of sight under its own top
+   edge, in step with the card below as that one rises into its place, so the
+   33px gap between them holds the whole way. A card joining runs the same in
+   reverse, pushing the cards below down. The sidebar and the rest of the
+   page hold still. */
+html[data-morph="filter"] .filter-card {
+  view-transition-name: var(--filter-card);
 }
-html[data-morph="filter"]::view-transition-old(root),
-html[data-morph="filter"]::view-transition-new(root),
-html[data-morph="filter"]::view-transition-group(project-grid) {
+html[data-morph="filter"] .filter-card [style*="view-transition-name"] {
+  view-transition-name: none !important;
+}
+html[data-morph="filter"]::view-transition-group(*) {
+  animation-duration: 560ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+/* Each card's snapshot box clips what slides inside it (a clip-path on the
+   snapshot itself is unreliable in Safari). */
+html[data-morph="filter"]::view-transition-image-pair(*) {
+  overflow: hidden;
+}
+/* Cards that stay show only their new, live snapshot: no cross-fade between
+   two copies of the same card. Browsers don't take :not() here, so this is
+   the default and the :only-child rules for leaving/joining cards override it. */
+html[data-morph="filter"]::view-transition-old(*) {
+  animation: none;
+  opacity: 0;
+}
+html[data-morph="filter"]::view-transition-new(*) {
   animation: none;
 }
-html[data-morph="filter"]::view-transition-old(project-grid) {
-  animation: filter-grid-out 120ms ease-out both;
+html[data-morph="filter"]::view-transition-old(*):only-child {
+  opacity: 1;
+  animation: filter-card-tuck 560ms cubic-bezier(0.65, 0, 0.35, 1) both;
 }
-html[data-morph="filter"]::view-transition-new(project-grid) {
-  animation: filter-grid-in 220ms ease-out 100ms both;
+html[data-morph="filter"]::view-transition-new(*):only-child {
+  animation: filter-card-tuck 560ms cubic-bezier(0.65, 0, 0.35, 1) reverse both;
 }
-@keyframes filter-grid-out {
+/* 33px is the grid's row gap (SidebarHome). */
+@keyframes filter-card-tuck {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(-100% - 33px)); }
+}
+/* The page itself never moves or fades. It can be captured on one side only,
+   so this has to outrank the :only-child rules above. */
+html[data-morph="filter"]::view-transition-group(root),
+html[data-morph="filter"]::view-transition-old(root),
+html[data-morph="filter"]::view-transition-new(root),
+html[data-morph="filter"]::view-transition-old(root):only-child,
+html[data-morph="filter"]::view-transition-new(root):only-child {
+  animation: none;
+}
+
+/* Product <-> Experience: the two lists share no projects, so instead of
+   sliding, the old cards fade out as the new ones fade in, in place. */
+html[data-morph="filter-swap"] .filter-card {
+  view-transition-name: var(--filter-card);
+}
+html[data-morph="filter-swap"] .filter-card [style*="view-transition-name"] {
+  view-transition-name: none !important;
+}
+html[data-morph="filter-swap"]::view-transition-group(*) {
+  animation: none;
+}
+html[data-morph="filter-swap"]::view-transition-old(*) {
+  animation: filter-swap-out 220ms ease-out both;
+}
+html[data-morph="filter-swap"]::view-transition-new(*) {
+  animation: filter-swap-in 320ms ease-out both;
+}
+@keyframes filter-swap-out {
   to { opacity: 0; }
 }
-@keyframes filter-grid-in {
+@keyframes filter-swap-in {
   from { opacity: 0; }
+}
+html[data-morph="filter-swap"]::view-transition-old(root),
+html[data-morph="filter-swap"]::view-transition-new(root) {
+  animation: none;
 }
 
 /* The rest of the page crossfades underneath the morph. */

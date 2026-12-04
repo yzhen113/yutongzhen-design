@@ -49,7 +49,11 @@ export function LinkScribble({ variant = "long" }: { variant?: keyof typeof SCRI
 
     const total = probe.getTotalLength();
     const update = () => {
-      const target = (link.getBoundingClientRect().width + OVERSHOOT_PX) / PX_PER_UNIT;
+      const linkWidth = link.getBoundingClientRect().width;
+      // Hidden (the sidebar is display: none below the desktop breakpoint):
+      // nothing to measure, and a 0 here would make the next resize draw.
+      if (linkWidth === 0) return;
+      const target = (linkWidth + OVERSHOOT_PX) / PX_PER_UNIT;
       // Walk back from the end to the last point still short of the target:
       // the loops at the start double back, so only the final run counts.
       // Big strides first, then single units, to keep path lookups few.
@@ -58,7 +62,14 @@ export function LinkScribble({ variant = "long" }: { variant?: keyof typeof SCRI
       length = Math.max(length, 0);
       while (length < total && probe.getPointAtLength(length + 1).x < target) length += 1;
       const draw = Math.min(1, (length + 1) / total);
-      path.style.setProperty("--draw", draw.toFixed(4));
+      const value = draw.toFixed(4);
+      if (path.style.getPropertyValue("--draw") === value) return;
+      // A resize changes how much of the line there is, not whether it shows:
+      // apply it without the hover transition, so it never visibly draws.
+      path.style.transition = "none";
+      path.style.setProperty("--draw", value);
+      path.getBoundingClientRect();
+      path.style.transition = "";
     };
 
     update();

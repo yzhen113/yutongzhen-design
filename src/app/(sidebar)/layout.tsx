@@ -1,4 +1,5 @@
 import { SidebarShell } from "@/components/SidebarShell";
+import { HomeGridSlot } from "@/components/SidebarHome";
 
 /**
  * Home, Product, Experience, Photography and Playground share the sidebar layout.
@@ -8,7 +9,7 @@ export default function SidebarLayout({ children }: { children: React.ReactNode 
   return (
     <div className="min-h-screen overflow-x-clip bg-white">
       <SidebarShell>
-        {children}
+        <HomeGridSlot>{children}</HomeGridSlot>
       </SidebarShell>
     </div>
   );

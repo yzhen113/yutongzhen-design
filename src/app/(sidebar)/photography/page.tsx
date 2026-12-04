@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { RecentTravelsMark } from "@/components/RecentTravelsMark";
+import { pageHeadingClass } from "@/lib/pageHeading";
 
 export const metadata = {
   title: "Yutong Zhen - Photography",
@@ -156,17 +156,13 @@ function TravelPhoto({
 export default function AboutPage() {
   return (
     <>
-      <h1 className="sr-only">Photography</h1>
+      <h1 className={pageHeadingClass}>Photography</h1>
 
       <section>
-        {/* Heading on the left, camera credit on the right. The credit drops 4px
-            so its baseline meets the bottom of the handwritten "TRAVELS". */}
-        <div className="flex items-end justify-between gap-3">
-          <RecentTravelsMark />
-          <p className="translate-y-[4px] text-right text-[14px] leading-[18.2px] tracking-[0.14px] text-[#7e7e7e]">
-            Shot on Fujifilm X-S20 &amp; Sony RX100 VII
-          </p>
-        </div>
+        {/* Camera credit at the top left, above the photos. */}
+        <p className="text-[14px] leading-[18.2px] tracking-[0.14px] text-[#7e7e7e]">
+          Shot on Fujifilm X-S20 &amp; Sony RX100 VII
+        </p>
         {/* Two columns from 810px; one on phones. */}
         <div className="mt-3 grid grid-cols-1 gap-5 min-[810px]:grid-cols-2">
           <div className="flex flex-col gap-5">

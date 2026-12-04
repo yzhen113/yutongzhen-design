@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { ProjectMedia, ProjectMeta } from "@/components/ProjectCardParts";
 import { ProjectMorph } from "@/components/ProjectMorph";
 import { useHomeScrollMemory } from "@/components/HomeScrollMemory";
 import { filterFromPath, type ProjectFilter } from "@/components/SidebarShell";
+import { pageHeadingClass } from "@/lib/pageHeading";
 import { listedProjects as projects, type Project } from "@/lib/site";
 
 /** Order on the All view: evenly spaced, with product and experience work mixed. */
@@ -26,8 +27,12 @@ function projectsFor(filter: ProjectFilter): Project[] {
   return [...ordered, ...projects.filter((project) => !ALL_ORDER.includes(project.href ?? ""))];
 }
 
+/** A name-safe id for a project (its URL slug, or its title). */
+const slugFor = (project: Project) =>
+  (project.href?.split("/").pop() ?? project.title).toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
 const headingFor = (filter: ProjectFilter) =>
-  filter === "product" ? "Product" : filter === "experience" ? "Experience" : "All projects";
+  filter === "product" ? "Product" : filter === "experience" ? "Experience" : "Projects";
 
 function Card({
   project,
@@ -58,7 +63,13 @@ function Card({
   );
 
   return (
-    <div onMouseEnter={() => onHover(project.title)} onMouseLeave={() => onHover(null)}>
+    <div
+      className="filter-card"
+      // Its own snapshot when the filter changes (see globals.css).
+      style={{ "--filter-card": `filter-${slugFor(project)}` } as CSSProperties}
+      onMouseEnter={() => onHover(project.title)}
+      onMouseLeave={() => onHover(null)}
+    >
       {project.href ? (
         <Link href={project.href} className="group block w-full">
           {body}
@@ -79,9 +90,9 @@ export function SidebarHome() {
 
   return (
     <>
-      <h1 className="sr-only">{headingFor(filter)}</h1>
+      <h1 className={pageHeadingClass}>{headingFor(filter)}</h1>
       {/* One card per row at every width, so each spans the whole column beside the sidebar. */}
-      <div className="project-grid grid grid-cols-1 gap-y-[33px]">
+      <div className="grid grid-cols-1 gap-y-[33px]">
         {projectsFor(filter).map((project) => (
           <Card
             key={project.title}
@@ -93,4 +104,14 @@ export function SidebarHome() {
       </div>
     </>
   );
+}
+
+/**
+ * Home, Product and Experience share one grid, kept here in the layout
+ * rather than on each page, so switching the filter only adds and removes
+ * cards: the ones that stay (and their videos and animations) carry on.
+ */
+export function HomeGridSlot({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  return filterFromPath(pathname) ? <SidebarHome /> : children;
 }

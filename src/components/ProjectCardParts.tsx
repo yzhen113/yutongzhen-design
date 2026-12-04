@@ -37,6 +37,9 @@ export function ProjectMedia({ project }: { project: Project }) {
         alt={project.title}
         fill
         quality={100}
+        // Eager, so a card that reappears on a filter switch has its image
+        // ready (from cache) when the transition captures it, not a blank box.
+        loading="eager"
         unoptimized={
           project.media.src.startsWith("/media/cmused/") ||
           project.media.src.startsWith("/media/doordash/") ||

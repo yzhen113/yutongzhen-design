@@ -177,13 +177,36 @@ function MetricCardsHero({ thumbnail = false }: { thumbnail?: boolean }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    // Switching the home filter (All / Product / Experience) shows another
+    // copy of this card mid-slide. Hold it on its finished frame instead of
+    // restarting the intro, and pick the loop up after its usual pause.
+    const switching = thumbnail && document.documentElement.dataset.morph?.startsWith("filter") === true;
+    let held = switching;
+    let visible = false;
+    const holdTimer = switching
+      ? window.setTimeout(() => {
+          held = false;
+          setPlaying(visible);
+        }, REPEAT_HOLD_MS)
+      : undefined;
     const observer = new IntersectionObserver(
-      ([entry]) => setPlaying(entry.isIntersecting),
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (!held) setPlaying(visible);
+      },
       { threshold: 0.35 },
     );
     observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(holdTimer);
+      // Next keeps a visited filter page alive in the background. Settle the
+      // card on its finished frame so it doesn't come back mid-intro.
+      setPlaying(false);
+      setMetricCycle(0);
+      setWeekCycle(0);
+    };
+  }, [thumbnail]);
 
   useEffect(() => {
     if (!thumbnail || !playing) return;
