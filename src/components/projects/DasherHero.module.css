@@ -146,16 +146,20 @@
 @media (min-width: 1200px) {
   .hero:not(.thumbnail) { --card-scale: 0.66; height: 620px; padding-top: 0; padding-bottom: 0; }
 }
+/* On phones the hero takes the home thumbnail's shape. */
 @media (max-width: 599px) {
   .hero:not(.thumbnail) {
-    min-height: 300px;
-    padding: 16px 12px;
+    --card-scale: 0.3;
+    aspect-ratio: 690 / 392;
+    min-height: 0;
+    padding: 0 12px;
   }
   .hero:not(.thumbnail) .cards {
-    transform: translateY(-12px);
+    gap: 14px;
+    transform: translateY(-8px);
   }
 }
-@media (max-width: 369px) {
-  .hero:not(.thumbnail) { --card-scale: 0.28; }
-  .hero:not(.thumbnail) .cards { gap: 6px; }
+@media (max-width: 479px) {
+  .hero:not(.thumbnail) { --card-scale: 0.23; }
+  .hero:not(.thumbnail) .cards { gap: 12px; transform: translateY(-6px); }
 }

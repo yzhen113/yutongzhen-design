@@ -155,7 +155,7 @@ function MobileBar({
                   tabIndex={menuOpen ? 0 : -1}
                 >
                   Carnegie Mellon University
-                  <LinkScribble variant="long" />
+                  <LinkScribble />
                 </a>
                 . Previously, designing @{" "}
                 <a
@@ -166,7 +166,7 @@ function MobileBar({
                   tabIndex={menuOpen ? 0 : -1}
                 >
                   DoorDash
-                  <LinkScribble variant="trim" />
+                  <LinkScribble variant="short" />
                 </a>
               </p>
             </div>
@@ -190,8 +190,8 @@ function MobileBar({
 
 const BIO_EASE = "cubic-bezier(0.44, 0, 0.56, 1)";
 const BIO_MS = 500;
-/** `.plain-link` draws its underline in a 2px bottom padding, which `overflow-hidden` would clip. */
-const LINK_UNDERLINE_ROOM = 3;
+/** Room under the last line for the link scribble, which hangs about 8px below the text and `overflow-hidden` would clip. */
+const LINK_UNDERLINE_ROOM = 10;
 
 function HeaderBio({ collapsed }: { collapsed: boolean }) {
   const innerRef = useRef<HTMLDivElement>(null);
@@ -273,7 +273,7 @@ function HeaderBio({ collapsed }: { collapsed: boolean }) {
             rel="noreferrer"
           >
             Carnegie Mellon University
-            <LinkScribble variant="long" />
+            <LinkScribble />
           </a>
           . Previously, designing @{" "}
           <a
@@ -283,7 +283,7 @@ function HeaderBio({ collapsed }: { collapsed: boolean }) {
             rel="noreferrer"
           >
             DoorDash
-            <LinkScribble variant="trim" />
+            <LinkScribble variant="short" />
           </a>
         </p>
       </div>

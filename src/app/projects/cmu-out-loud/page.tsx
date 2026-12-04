@@ -134,7 +134,7 @@ export default function CmuOutLoudPage() {
       <CaseStudyHeader title="CMU Out Loud" />
 
       <ProjectMorph href="/projects/cmu-out-loud">
-        <div className="relative -mt-[34px] h-[100svh] w-full overflow-hidden bg-[#f2f2f2]">
+        <div className="relative -mt-[34px] h-[100svh] w-full overflow-hidden bg-[#f2f2f2] max-[599px]:mt-0 max-[599px]:aspect-[690/392] max-[599px]:h-auto">
           <MediaReveal fill>
             <Image
               src="/media/cmu-out-loud/hero.jpg"
@@ -304,8 +304,8 @@ export default function CmuOutLoudPage() {
                   place. Topic cards helped only in moderation, and the pair
                   working toward a shared goal sustained the longest
                   conversation. Our takeaway: strangers didn&apos;t need more
-                  topics: they needed one approachable clue that revealed a
-                  shared experience and gave them a reason to keep engaging.
+                  topics, they needed one approachable clue that revealed a
+                  shared experience.
                 </Body>
               </div>
             </section>
@@ -375,7 +375,7 @@ export default function CmuOutLoudPage() {
                   alt="Campus site map and photos of the courtyard we would use"
                   width={1916}
                   height={829}
-                  caption="The campus courtyard and tables we chose to build on."
+                  caption="The campus courtyard we chose to build in."
                 />
               </div>
 
@@ -406,6 +406,7 @@ export default function CmuOutLoudPage() {
                   alt="Render of the boards arranged in a circle in the courtyard"
                   width={2000}
                   height={1241}
+                  caption="Sketch by Jay Byun"
                 />
               </div>
 
@@ -421,29 +422,34 @@ export default function CmuOutLoudPage() {
                 </Body>
               </div>
 
-              <div className="mt-10! space-y-5">
-                <Subhead>Branding the experience</Subhead>
-                <Body>
-                  We went through four visual directions before landing on the
-                  name CMU Out Loud, a playful tone that helped
-                  students feel they&apos;d been given a voice. The identity uses
-                  orange and white: orange to attract attention without the
-                  urgency of red, and white borders to create breathing room and
-                  keep focus on the handwritten responses.
-                </Body>
-                <Figure
-                  src="/media/cmu-out-loud/process/logo.png"
-                  alt="The CMU Out Loud wordmark in black and orange"
-                  width={2000}
-                  height={1294}
-                />
-                <Figure
-                  src="/media/cmu-out-loud/process/visual-identity-v2.png"
-                  alt="The CMU Out Loud visual identity system"
-                  width={1431}
-                  height={604}
-                />
-              </div>
+            </section>
+
+            {/* Branding */}
+            <section
+              id="branding"
+              className="scroll-mt-[32px] mt-10 space-y-5 border-t border-black/10 pt-10"
+            >
+              <SectionHeading>Branding the experience</SectionHeading>
+              <Body>
+                We went through four visual directions before landing on the
+                name CMU Out Loud, a playful tone that helped
+                students feel they&apos;d been given a voice. The identity uses
+                orange and white: orange to attract attention without the
+                urgency of red, and white borders to create breathing room and
+                keep focus on the handwritten responses.
+              </Body>
+              <Figure
+                src="/media/cmu-out-loud/process/logo.png"
+                alt="The CMU Out Loud wordmark in black and orange"
+                width={2000}
+                height={1294}
+              />
+              <Figure
+                src="/media/cmu-out-loud/process/visual-identity-v2.png"
+                alt="The CMU Out Loud visual identity system"
+                width={1431}
+                height={604}
+              />
             </section>
 
             {/* Build */}
@@ -453,12 +459,21 @@ export default function CmuOutLoudPage() {
             >
               <SectionHeading>Building the boards</SectionHeading>
               <Body>
-                Each campus table measured 28 by 28 inches, so we matched that
-                footprint exactly, letting each board feel like an extension of
-                the table. Plywood was too expensive to produce at scale, so we
-                used cardboard (affordable, lightweight, and easy to transport),
-                constructing each stand as a wedge with a slanted writing surface
-                and laser-cut finger joints for stable assembly.
+                We designed each board to sit flush with the existing campus
+                tables, making it feel like a natural extension of the space. Its
+                slanted surface provided a comfortable angle for reading and
+                writing.
+              </Body>
+              <Figure
+                src="/media/cmu-out-loud/process/board-sketch-v3.jpg"
+                alt="Sketches of the slanted board sitting on an existing table, and a lit prompt panel"
+                width={2400}
+                height={1591}
+              />
+              <Body>
+                We built each board from cardboard for easy transport and
+                affordability, then spray-painted it to create a clean, finished
+                appearance.
               </Body>
               <div className="grid grid-cols-2 gap-x-2.5 gap-y-5 min-[600px]:gap-x-5">
                 <Figure
@@ -526,6 +541,25 @@ export default function CmuOutLoudPage() {
 
             </section>
 
+          <div className="mt-10 border-t border-black/10 py-5">
+            <p className="text-[14px] font-normal leading-[18.2px] tracking-[0.14px] text-[#7e7e7e]">
+              Made with cardboard, markers, and strangers around CMU
+              <svg
+                aria-hidden="true"
+                className="ml-1.5 inline-block h-[1em] w-[1em] align-[-0.125em]"
+                viewBox="0 0 20 20"
+                fill="none"
+              >
+                <path
+                  d="M10 17.1C9.65 17.1 9.3 16.9 8.8 16.5C5.3 13.65 2 10.8 2 7.45C2 4.95 3.7 3.2 6.05 3.2C7.75 3.2 9.1 4.2 10 5.6C10.9 4.2 12.25 3.2 13.95 3.2C16.3 3.2 18 4.95 18 7.45C18 10.8 14.7 13.65 11.2 16.5C10.7 16.9 10.35 17.1 10 17.1Z"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </p>
+          </div>
           </article>
         </div>
       </ScrollShrinkCoverProvider>

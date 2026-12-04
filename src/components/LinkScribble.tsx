@@ -1,25 +1,73 @@
-/**
- * Hand-drawn underline that strokes on when its link is hovered. Same scribble
- * as the old Product / Experience tab switch, drawn at one fixed size (not
- * stretched to the link's width). The link needs the `scribble-link` class
- * (see globals.css).
- */
-const SCRIBBLE =
-  "M0.230469 17.5C16.8971 8.83333 97.4269 -2.23046 100.23 2.12065C103.034 6.47176 48.7305 22.6999 46.7305 17.5C45.8262 15.1489 99.2305 0.5 119.73 0.5C128.23 0.5 138.23 0.623512 139.73 3.14917C140.896 5.11096 129.445 8.14917 129.23 6.64917C128.945 4.64917 176.23 0.5 197.23 0.5C214.03 0.5 246.897 3.8334 261.23 5.5001";
-// The same final stroke carried on further right, for a long link.
-const LONG_TAIL = "C285 7.3 335 6.6 380 6.6";
+"use client";
 
-export function LinkScribble({ variant }: { variant?: "trim" | "long" }) {
-  // `trim` cuts off the right end so it runs only slightly past a short link;
-  // `long` extends the tail so it reaches across a long one.
-  const long = variant === "long";
+import { useLayoutEffect, useRef } from "react";
+
+/**
+ * Hand-drawn underline that strokes on when its link is hovered, drawn at one
+ * fixed scale (never stretched). Each scribble's last stroke runs on to the
+ * right, and only as much of it is drawn as reaches just past the link's end,
+ * so the line finishes on its own round tip instead of being cut off. The link
+ * needs the `scribble-link` class (see globals.css).
+ */
+const SCRIBBLES = {
+  // Same scribble as the old Product / Experience tab switch, its final stroke
+  // carried on far enough for a long link.
+  long: {
+    d: "M0.230469 17.5C16.8971 8.83333 97.4269 -2.23046 100.23 2.12065C103.034 6.47176 48.7305 22.6999 46.7305 17.5C45.8262 15.1489 99.2305 0.5 119.73 0.5C128.23 0.5 138.23 0.623512 139.73 3.14917C140.896 5.11096 129.445 8.14917 129.23 6.64917C128.945 4.64917 176.23 0.5 197.23 0.5C214.03 0.5 246.897 3.8334 261.23 5.5001C285 7.3 335 6.6 380 6.6C450 6.6 540 6.2 640 5.8",
+    width: 641,
+  },
+  // A shorter cousin for a short word: one swoop up, a single hairpin back,
+  // then a long easy stroke out to the right.
+  short: {
+    d: "M0.5 15.5C12 9 46 2.2 66 2.6C76 2.8 70.5 7.6 58 11.4C50.5 13.7 47 12.6 49.5 10.6C56 5.6 98 2 124 2.4C146 2.8 170 5.2 196 7.4",
+    width: 197,
+  },
+} as const;
+// The scribbles' scale: 262 units are drawn 100px wide.
+const PX_PER_UNIT = 100 / 262;
+// How far the line runs past the end of the link, enough to cover a period.
+const OVERSHOOT_PX = 3;
+
+export function LinkScribble({ variant = "long" }: { variant?: keyof typeof SCRIBBLES }) {
+  const pathRef = useRef<SVGPathElement>(null);
+  const probeRef = useRef<SVGPathElement>(null);
+  const { d, width } = SCRIBBLES[variant];
+
+  useLayoutEffect(() => {
+    const path = pathRef.current;
+    // Measured on a twin without `pathLength`: Safari reports lengths in
+    // pathLength units, which would make the whole scribble draw.
+    const probe = probeRef.current;
+    const link = path?.closest("a");
+    if (!path || !probe || !link) return;
+
+    const total = probe.getTotalLength();
+    const update = () => {
+      const target = (link.getBoundingClientRect().width + OVERSHOOT_PX) / PX_PER_UNIT;
+      // Walk back from the end to the last point still short of the target:
+      // the loops at the start double back, so only the final run counts.
+      const step = 1;
+      let length = total;
+      while (length > 0 && probe.getPointAtLength(length).x >= target) length -= step;
+      const draw = Math.min(1, (length + step) / total);
+      path.style.setProperty("--draw", draw.toFixed(4));
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(link);
+    return () => observer.disconnect();
+  }, [d]);
+
   return (
     <span
-      className={variant ? `link-scribble link-scribble--${variant}` : "link-scribble"}
+      className="link-scribble"
+      style={{ width: `${(width * PX_PER_UNIT).toFixed(2)}px` }}
       aria-hidden
     >
-      <svg viewBox={long ? "0 0 381 20" : "0 0 262 20"} fill="none">
-        <path d={long ? `${SCRIBBLE}${LONG_TAIL}` : SCRIBBLE} pathLength={1} />
+      <svg viewBox={`0 0 ${width} 20`} fill="none">
+        <path ref={pathRef} d={d} pathLength={1} />
+        <path ref={probeRef} d={d} className="link-scribble__probe" />
       </svg>
     </span>
   );

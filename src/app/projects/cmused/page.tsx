@@ -52,8 +52,8 @@ export default function CmusedPage() {
       <CaseStudyHeader title="CMUsed" />
 
       <ProjectMorph href="/projects/cmused">
-        <div className="relative w-full overflow-hidden bg-[#f2f2f2]">
-          <MediaReveal>
+        <div className="relative w-full overflow-hidden bg-[#f2f2f2] max-[599px]:aspect-[690/392]">
+          <MediaReveal className="max-[599px]:h-full">
             <Image
               src="/media/cmused/cover.png"
               alt="CMUsed marketplace on a laptop, showing clothing and furniture listings"
@@ -62,7 +62,7 @@ export default function CmusedPage() {
               priority
               quality={100}
               unoptimized
-              className="h-auto w-full object-cover"
+              className="h-auto w-full object-cover max-[599px]:h-full"
               sizes="100vw"
             />
           </MediaReveal>

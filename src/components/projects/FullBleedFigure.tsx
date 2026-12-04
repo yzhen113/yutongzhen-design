@@ -65,8 +65,10 @@ export function FullBleedFigure({
   return (
     <figure
       ref={ref}
-      // Centered on the column, as wide as the page container minus 20px gutters.
-      className="relative left-1/2 w-[min(calc(100vw-40px),1400px)] -translate-x-1/2"
+      // On desktop, centered on the column and as wide as the page container
+      // minus 20px gutters. Below that, it stays in the text column like the
+      // other images.
+      className="relative w-full min-[1200px]:left-1/2 min-[1200px]:w-[min(calc(100vw-40px),1400px)] min-[1200px]:-translate-x-1/2"
     >
       {/* Same 8px smooth corners as the page's other figures and videos. */}
       <SmoothCorners radius={8} className="w-full overflow-hidden rounded-[8px] bg-[#f2f2f2]">

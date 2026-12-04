@@ -102,6 +102,7 @@ export const cmuOutLoudSections = [
   { id: "research", label: "Research" },
   { id: "explorations", label: "Explorations" },
   { id: "design", label: "Design" },
+  { id: "branding", label: "Branding" },
   { id: "build", label: "Build" },
 ] as const;
 
