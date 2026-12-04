@@ -75,7 +75,7 @@ const allProjects: Project[] = [
     tags: "Product Design, Web",
     href: "/projects/cmused",
     category: "product",
-    media: { type: "image", src: "/media/cmused/project-thumbnail.png" },
+    media: { type: "image", src: "/media/cmused/project-thumbnail-2800.png" },
   },
   {
     title: "TOM: On-the-Go Food Management",

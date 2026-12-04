@@ -797,6 +797,19 @@ button {
   animation: none;
   opacity: 1;
 }
+/* On the way back it's the reverse: the hero shrinks into the card's spot as
+   one picture, and the card only takes over at the very end. */
+html[data-morph="back"]::view-transition-old(project-dasher.project-morph) {
+  animation: none;
+  opacity: 1;
+}
+html[data-morph="back"]::view-transition-new(project-dasher.project-morph) {
+  animation: project-morph-settle 520ms linear both;
+}
+@keyframes project-morph-settle {
+  0%, 82% { opacity: 0; }
+  100% { opacity: 1; }
+}
 
 /* The case study bar stays above the morph and shows at once, so the image
    lands in place below it instead of flying over it. */

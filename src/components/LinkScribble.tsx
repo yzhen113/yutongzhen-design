@@ -46,10 +46,12 @@ export function LinkScribble({ variant = "long" }: { variant?: keyof typeof SCRI
       const target = (link.getBoundingClientRect().width + OVERSHOOT_PX) / PX_PER_UNIT;
       // Walk back from the end to the last point still short of the target:
       // the loops at the start double back, so only the final run counts.
-      const step = 1;
+      // Big strides first, then single units, to keep path lookups few.
       let length = total;
-      while (length > 0 && probe.getPointAtLength(length).x >= target) length -= step;
-      const draw = Math.min(1, (length + step) / total);
+      while (length > 0 && probe.getPointAtLength(length).x >= target) length -= 24;
+      length = Math.max(length, 0);
+      while (length < total && probe.getPointAtLength(length + 1).x < target) length += 1;
+      const draw = Math.min(1, (length + 1) / total);
       path.style.setProperty("--draw", draw.toFixed(4));
     };
 

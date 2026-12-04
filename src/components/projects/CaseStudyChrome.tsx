@@ -19,14 +19,14 @@ export function CaseStudyHeader({ title }: { title: string }) {
       style={{ viewTransitionName: "case-header" }}
     >
       <div
-        className="relative grid items-center gap-x-5 px-3 py-2 min-[1200px]:px-5 min-[1200px]:py-[8px]"
+        className="relative grid items-center gap-x-5 px-3 py-2 min-[1200px]:px-5 min-[1200px]:py-[9px]"
         style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)" }}
       >
         <p className="min-w-0 truncate text-[14px] leading-[18.2px] tracking-[0.14px] text-foreground">
           {title}
         </p>
 
-        <nav className="hidden items-center gap-3.5 min-[1200px]:flex">
+        <nav className="hidden items-center gap-3 min-[1200px]:flex">
           {navItems.map((item) => (
             <Link
               key={item.href}

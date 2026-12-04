@@ -147,6 +147,7 @@ function MobileBar({
               </p>
               <p>
                 Currently, I&apos;m studying Design, HCI, Physical Computing @{" "}
+                <span className="whitespace-nowrap">
                 <a
                   className="plain-link scribble-link"
                   href={site.links.cmu}
@@ -156,8 +157,9 @@ function MobileBar({
                 >
                   Carnegie Mellon University
                   <LinkScribble />
-                </a>
-                . Previously, designing @{" "}
+                </a>.
+                </span>{" "}
+                Previously, designing @{" "}
                 <a
                   className="plain-link scribble-link"
                   href={site.links.doordash}
@@ -266,6 +268,7 @@ function HeaderBio({ collapsed }: { collapsed: boolean }) {
         </p>
         <p>
           Currently, I&apos;m studying Design, HCI, Physical Computing @{" "}
+          <span className="whitespace-nowrap">
           <a
             className="plain-link scribble-link"
             href={site.links.cmu}
@@ -274,8 +277,9 @@ function HeaderBio({ collapsed }: { collapsed: boolean }) {
           >
             Carnegie Mellon University
             <LinkScribble />
-          </a>
-          . Previously, designing @{" "}
+          </a>.
+          </span>{" "}
+          Previously, designing @{" "}
           <a
             className="plain-link scribble-link"
             href={site.links.doordash}
