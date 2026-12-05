@@ -511,8 +511,15 @@ export default function CmuOutLoudPage() {
                 />
               </div>
 
-              <div className="mt-10! space-y-5">
-                <Subhead>Finals!</Subhead>
+            </section>
+
+            {/* Finals */}
+            <section
+              id="finals"
+              className="scroll-mt-[32px] mt-10 space-y-5 border-t border-black/10 pt-10"
+            >
+              <SectionHeading>Finals!</SectionHeading>
+              <div className="space-y-5">
                 <FullBleedFigure
                   src="/media/cmu-out-loud/process/final-1.jpg"
                   alt="A finished CMU Out Loud board in the courtyard with a student"

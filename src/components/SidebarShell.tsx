@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, type MouseEvent } from "react";
-import { LinkCircle } from "@/components/LinkCircle";
-import { LinkScribble } from "@/components/LinkScribble";
+import { BioLink as ExternalLink } from "@/components/BioLink";
 import { Signature } from "@/components/Signature";
 import { PittsburghClock } from "@/components/PittsburghClock";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -136,24 +135,6 @@ const countFor = (filter: ProjectFilter) =>
 
 function Label({ children }: { children: React.ReactNode }) {
   return <p className="text-[#7e7e7e]">{children}</p>;
-}
-
-/** Bio link with a hand-drawn underline or loop that strokes on when hovered. */
-function ExternalLink({
-  href,
-  children,
-  scribble = "flat",
-}: {
-  href: string;
-  children: React.ReactNode;
-  scribble?: "flat" | "short" | "circle";
-}) {
-  return (
-    <a className="plain-link scribble-link" href={href} target="_blank" rel="noreferrer">
-      {children}
-      {scribble === "circle" ? <LinkCircle /> : <LinkScribble variant={scribble} />}
-    </a>
-  );
 }
 
 /**

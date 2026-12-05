@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { BioLink } from "@/components/BioLink";
 import { PittsburghClock } from "@/components/PittsburghClock";
 import { Signature } from "@/components/Signature";
 import { site } from "@/lib/site";
@@ -262,52 +263,24 @@ function HeaderBio() {
           interfaces.
         </p>
         <p>
+          {/* Same links as the sidebar bio, each kept on one line with the
+              punctuation after it. */}
           Currently, I&apos;m studying{" "}
-          <a
-            className="plain-link"
-            href={site.links.design}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Design
-          </a>
-          ,{" "}
-          <a
-            className="plain-link"
-            href={site.links.hci}
-            target="_blank"
-            rel="noreferrer"
-          >
-            HCI
-          </a>
-          ,{" "}
-          <a
-            className="plain-link"
-            href={site.links.physicalComputing}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Physical Computing
-          </a>{" "}
+          <span className="whitespace-nowrap">
+            <BioLink href={site.links.design} scribble="circle">Design</BioLink>,
+          </span>{" "}
+          <span className="whitespace-nowrap">
+            <BioLink href={site.links.hci} scribble="circle">HCI</BioLink>,
+          </span>{" "}
+          <BioLink href={site.links.physicalComputing} scribble="circle">Physical Computing</BioLink>{" "}
           @{" "}
-          <a
-            className="plain-link"
-            href={site.links.cmu}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Carnegie Mellon
-          </a>
-          . Previously, design @{" "}
-          <a
-            className="plain-link"
-            href={site.links.doordash}
-            target="_blank"
-            rel="noreferrer"
-          >
-            DoorDash
-          </a>
-          .
+          <span className="whitespace-nowrap">
+            <BioLink href={site.links.cmu}>Carnegie Mellon</BioLink>.
+          </span>{" "}
+          Previously, design @{" "}
+          <span className="whitespace-nowrap">
+            <BioLink href={site.links.doordash} scribble="short">DoorDash</BioLink>.
+          </span>
         </p>
       </div>
     </div>
