@@ -19,8 +19,9 @@ function clamp01(value: number) {
 /**
  * Pins the media while scrolling and interpolates it from full-bleed width down
  * to the width of the surrounding text column. The scroll distance consumed by
- * the pin equals the extra height reserved on the track, so the content below
- * ends up flush against the media once the transition finishes.
+ * the pin equals the extra height reserved on the track. A negative margin
+ * cancels the part of it not yet scrolled through, so the content below stays
+ * flush against the media throughout.
  */
 export function ScrollShrinkMedia({
   aspect,
@@ -66,6 +67,7 @@ export function ScrollShrinkMedia({
 
     const reset = () => {
       track.style.height = "";
+      track.style.marginBottom = "";
       track.style.position = "";
       pin.style.position = "";
       pin.style.top = "";
@@ -87,6 +89,10 @@ export function ScrollShrinkMedia({
 
       track.style.position = "relative";
       track.style.height = `${height + scrub}px`;
+      // The track holds the scroll distance the shrink uses. Pull the content
+      // below up by the part not yet scrolled through, so it always sits right
+      // under the video instead of after an empty gap.
+      track.style.marginBottom = `${-(1 - progress) * scrub}px`;
       pin.style.position = "sticky";
       pin.style.top = `${offsetTop}px`;
       pin.style.height = `${height}px`;

@@ -96,6 +96,7 @@ export const cmuOutLoudSections = [
   { id: "design", label: "Design" },
   { id: "branding", label: "Branding" },
   { id: "build", label: "Build" },
+  { id: "finals", label: "Finals" },
 ] as const;
 
 export const turningTowardSections = [

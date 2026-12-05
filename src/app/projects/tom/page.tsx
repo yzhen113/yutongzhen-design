@@ -220,8 +220,15 @@ export default function TomPage() {
 
             <div className="hidden min-[600px]:block">
               {/* One loader for the whole sticker stack, revealed once every card has loaded */}
-              <MediaReveal>
-                <GroceryCards />
+              {/* Padded out (and pulled back by the same amount) so the
+                  stickers' shadows fit inside the fade-in layer: Safari clips
+                  a composited layer's children to its box. */}
+              <MediaReveal className="pointer-events-none -m-16">
+                <div className="p-16">
+                  <div className="pointer-events-auto">
+                    <GroceryCards />
+                  </div>
+                </div>
               </MediaReveal>
               <p className="mt-0 mb-5 text-[14px] font-normal leading-[18.2px] tracking-[0.14px] text-[#7e7e7e]">
                 Drag them around!
