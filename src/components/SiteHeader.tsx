@@ -215,7 +215,7 @@ function MobileBar({
                 >
                   Carnegie Mellon
                 </a>
-                . Previously, design @{" "}
+                . Previously, designing @{" "}
                 <a
                   className="plain-link"
                   href={site.links.doordash}
@@ -277,7 +277,7 @@ function HeaderBio() {
           <span className="whitespace-nowrap">
             <BioLink href={site.links.cmu}>Carnegie Mellon</BioLink>.
           </span>{" "}
-          Previously, design @{" "}
+          Previously, designing @{" "}
           <span className="whitespace-nowrap">
             <BioLink href={site.links.doordash} scribble="short">DoorDash</BioLink>.
           </span>
