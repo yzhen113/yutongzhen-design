@@ -37,10 +37,23 @@ export function AutoplayVideo({
 
     let inView = !playWhenVisible;
 
+    // Safari can refuse to autoplay (Low Power Mode) and would leave the
+    // video paused. Start it on the visitor's first tap or key instead.
+    const gestures = ["pointerdown", "touchstart", "keydown"] as const;
+    const onGesture = () => {
+      gestures.forEach((type) => window.removeEventListener(type, onGesture));
+      play();
+    };
+    const waitForGesture = () => {
+      gestures.forEach((type) =>
+        window.addEventListener(type, onGesture, { once: true, passive: true }),
+      );
+    };
+
     const play = () => {
       if (!inView) return;
       video.muted = true;
-      void video.play().catch(() => {});
+      void video.play().catch(waitForGesture);
     };
 
     const restart = () => {
@@ -71,6 +84,7 @@ export function AutoplayVideo({
       video.removeEventListener("canplay", play);
       video.removeEventListener("ended", restart);
       observer?.disconnect();
+      gestures.forEach((type) => window.removeEventListener(type, onGesture));
     };
   }, [playWhenVisible, src]);
 
