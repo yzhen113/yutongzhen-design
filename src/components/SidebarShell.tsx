@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useLayoutEffect, useRef, type MouseEvent } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { BioLink as ExternalLink } from "@/components/BioLink";
 import { Signature } from "@/components/Signature";
 import { PittsburghClock } from "@/components/PittsburghClock";
@@ -100,10 +100,16 @@ function useFilterSwitch(pathname: string) {
 
   return (href: string, scroll: boolean) => (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // Animate only between project filters. Section navigation must not
+    // capture outgoing cards and run the filter's slide-out animation.
+    if (!filterFromPath(pathname) || !filterFromPath(href)) {
+      if (document.documentElement.dataset.morph?.startsWith("filter")) {
+        delete document.documentElement.dataset.morph;
+      }
+      return;
+    }
+    if (href === pathname || !document.startViewTransition) return;
     markFilterSwitch(pathname, href);
-    // From another page (e.g. Photography), or without the API, the link
-    // navigates as usual.
-    if (!filterFromPath(pathname) || href === pathname || !document.startViewTransition) return;
     event.preventDefault();
     const thaw = freezeVideos();
     document.startViewTransition(
@@ -226,20 +232,78 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
   const section = sectionFromPath(pathname);
   const filter = filterFromPath(pathname);
   const switchFilter = useFilterSwitch(pathname);
+  const [sidebarWidth, setSidebarWidth] = useState(320);
+  const [collapsed, setCollapsed] = useState(false);
+  const divider = useRef<HTMLDivElement>(null);
+  const expandButton = useRef<HTMLButtonElement>(null);
+  const moveFocus = useRef(false);
+  const toggleSidebar = () => {
+    moveFocus.current = true;
+    setCollapsed((value) => !value);
+  };
+  useLayoutEffect(() => {
+    if (!moveFocus.current) return;
+    (collapsed ? expandButton : divider).current?.focus();
+    moveFocus.current = false;
+  }, [collapsed]);
+  const [resizing, setResizing] = useState(false);
+  const drag = useRef<{ x: number; width: number; moved: boolean } | null>(null);
+  const resizeSidebar = (width: number) => setSidebarWidth(Math.min(440, Math.max(180, Math.round(width))));
 
   return (
     <>
       {/* Below 1000px the sidebar is hidden and the live site's header and footer take its place. */}
       <SiteHeader />
-      <div className="px-3 min-[1000px]:grid min-[1000px]:grid-cols-[minmax(260px,320px)_minmax(0,1fr)] min-[1000px]:gap-x-5 min-[1000px]:px-5">
-        <aside className="sidebar-aside hidden flex-col gap-10 pt-3 pb-12 min-[1000px]:flex min-[1000px]:sticky min-[1000px]:top-0 min-[1000px]:h-screen min-[1000px]:justify-between min-[1000px]:overflow-y-auto min-[1000px]:pb-5 min-[1000px]:-mx-3 min-[1000px]:px-3">
+      <div
+        className="sidebar-layout px-3 min-[1000px]:grid min-[1000px]:px-5"
+        style={{ "--sidebar-width": `${sidebarWidth}px` } as CSSProperties}
+        data-compact={collapsed || sidebarWidth < 300}
+        data-narrow={sidebarWidth < 260}
+        data-collapsed={collapsed}
+        data-resizing={resizing}
+      >
+        <header className="collapsed-topbar">
+          <NameMark />
+          <nav aria-label="Primary" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <div className="flex items-center gap-2 whitespace-nowrap">
+              <Link href="/" className={filter === "product" || filter === "experience" ? "nav-link !text-[#7e7e7e]" : "nav-link"} data-active={pathname === "/"} aria-current={pathname === "/" ? "page" : undefined} onClick={switchFilter("/", true)}>Projects</Link>
+              <div className="topbar-project-filters flex items-center gap-1.5 text-[14px] text-[#7e7e7e]" role="group" aria-label="Project categories">
+                {filters.map((item, index) => (
+                  <span key={item.id} className="flex items-center gap-1.5">
+                    {index > 0 ? <span aria-hidden="true" className="text-black/20">|</span> : null}
+                    <Link href={item.href} aria-current={filter === item.id ? "page" : undefined} onClick={switchFilter(item.href, false)}>{item.label}</Link>
+                  </span>
+                ))}
+              </div>
+            </div>
+            {[{ label: "Photography", href: "/photography" }, { label: "Playground", href: "/playground" }].map((item) => (
+              <Link key={item.href} href={item.href} className="nav-link" data-active={pathname === item.href} aria-current={pathname === item.href ? "page" : undefined} onClick={switchFilter(item.href, true)}>{item.label}</Link>
+            ))}
+          </nav>
+          <div className="shrink-0 whitespace-nowrap">
+            <PittsburghClock />
+          </div>
+          <button
+            ref={expandButton}
+            type="button"
+            className="topbar-separator"
+            onClick={toggleSidebar}
+            aria-label="Expand sidebar"
+            aria-expanded={false}
+            aria-controls="site-sidebar"
+            title="Click to restore sidebar"
+          />
+        </header>
+        <aside id="site-sidebar" className="sidebar-aside hidden flex-col gap-10 pt-3 pb-12 min-[1000px]:flex min-[1000px]:sticky min-[1000px]:top-0 min-[1000px]:h-screen min-[1000px]:justify-between min-[1000px]:overflow-y-auto min-[1000px]:pb-5 min-[1000px]:-mx-3 min-[1000px]:px-3">
           <div className="flex flex-col gap-10">
             {/* Name on the left, Pittsburgh time on the right of the same row. */}
-            <div className="flex items-start justify-between gap-3 pt-[3px]">
+            <div className="flex items-start justify-between gap-3 whitespace-nowrap pt-[3px]">
               <NameMark />
-              <div className="whitespace-nowrap">
-                <PittsburghClock />
-              </div>
+              {sidebarWidth >= 220 ? (
+                <div className="whitespace-nowrap">
+                  <PittsburghClock showLocation={sidebarWidth >= 300} />
+                </div>
+              ) : null}
             </div>
 
             <div className="flex flex-col gap-3 pt-[60px] min-[1000px]:pt-10">
@@ -353,12 +417,65 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
           </div>
         </aside>
 
+        <div
+          ref={divider}
+          className="sidebar-resizer"
+          role="separator"
+          tabIndex={0}
+          aria-label="Resize sidebar"
+          aria-controls="site-sidebar"
+          aria-orientation="vertical"
+          aria-valuemin={180}
+          aria-valuemax={440}
+          aria-valuenow={sidebarWidth}
+          aria-valuetext={`${sidebarWidth} pixels`}
+          title="Drag to resize · Click to collapse"
+          onPointerDown={(event) => {
+            if (event.button !== 0) return;
+            event.preventDefault();
+            event.currentTarget.focus();
+            event.currentTarget.setPointerCapture(event.pointerId);
+            drag.current = { x: event.clientX, width: sidebarWidth, moved: false };
+            setResizing(true);
+          }}
+          onPointerMove={(event) => {
+            if (!drag.current) return;
+            if (Math.abs(event.clientX - drag.current.x) > 4) drag.current.moved = true;
+            if (drag.current.moved) resizeSidebar(drag.current.width + event.clientX - drag.current.x);
+          }}
+          onPointerUp={(event) => {
+            const shouldCollapse = drag.current !== null && !drag.current.moved;
+            event.currentTarget.releasePointerCapture(event.pointerId);
+            drag.current = null;
+            setResizing(false);
+            if (shouldCollapse) toggleSidebar();
+          }}
+          onPointerCancel={() => { drag.current = null; setResizing(false); }}
+          onLostPointerCapture={() => { drag.current = null; setResizing(false); }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              toggleSidebar();
+              return;
+            }
+            const step = event.shiftKey ? 40 : 10;
+            const next = event.key === "ArrowLeft" ? sidebarWidth - step
+              : event.key === "ArrowRight" ? sidebarWidth + step
+              : event.key === "Home" ? 180
+              : event.key === "End" ? 440
+              : event.key === "Escape" ? 320 : null;
+            if (next === null) return;
+            event.preventDefault();
+            resizeSidebar(next);
+          }}
+        />
+
         {/* Top padding matches the 20px side margins. */}
-        <main className="min-[1000px]:border-l min-[1000px]:border-black/10 min-[648px]:pt-[140px] min-[1000px]:pt-5 min-[1000px]:pb-24 min-[1000px]:pl-5">
+        <main className="sidebar-content min-w-0 min-[648px]:pt-[140px] min-[1000px]:pt-5 min-[1000px]:pb-24 min-[1000px]:pl-5">
           {children}
         </main>
       </div>
-      <div className="min-[1000px]:hidden">
+      <div className={collapsed ? "" : "min-[1000px]:hidden"}>
         <SiteFooter />
       </div>
     </>

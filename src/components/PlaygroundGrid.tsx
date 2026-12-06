@@ -51,6 +51,8 @@ function PlaygroundCard({
  */
 const SWAPS: [string, string][] = [
   ["/media/playground/typography.mp4", "/media/playground/sketches-windmill.jpg"],
+  // Place the interior beside the printer's exterior in the left column.
+  ["/media/playground/typography.mp4", "/media/playground/sunset-receipt-interior.jpg"],
 ];
 
 const twoColumns: PlaygroundItem[][] = (() => {
