@@ -361,6 +361,7 @@ button {
   color: var(--nav-active);
 }
 .sidebar-resizer,
+.collapsed-intro,
 .collapsed-topbar {
   display: none;
 }
@@ -374,20 +375,26 @@ button {
   }
   .sidebar-layout[data-collapsed="true"] .sidebar-content {
     padding-left: 0;
+    padding-top: 140px;
+  }
+  .sidebar-layout[data-collapsed="true"] .collapsed-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    padding: 15px 0 10px;
+    border-bottom: 1px solid rgb(0 0 0 / 10%);
   }
   .sidebar-layout[data-collapsed="true"] .collapsed-topbar {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 20px 32px;
+    gap: 20px;
     position: sticky;
     top: 0;
     z-index: 30;
-    min-height: 68px;
-    padding: 18px 0;
+    padding: 9px 0;
     background: rgb(255 255 255 / 70%);
-    backdrop-filter: blur(8px);
+    backdrop-filter: blur(3px);
   }
   .topbar-project-filters a:hover,
   .topbar-project-filters a[aria-current="page"] {
@@ -435,20 +442,13 @@ button {
   }
   .topbar-separator {
     position: absolute;
-    inset: auto 0 -10px;
+    inset: -10px 0 auto;
     height: 20px;
     width: 100%;
     padding: 0;
     cursor: pointer;
     outline: none;
     background: transparent;
-  }
-  .topbar-separator::before {
-    content: "";
-    position: absolute;
-    inset: 9px 0 auto;
-    height: 1px;
-    background: rgb(0 0 0 / 10%);
   }
   .sidebar-layout[data-resizing="true"] {
     user-select: none;

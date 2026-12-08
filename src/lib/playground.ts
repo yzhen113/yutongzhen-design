@@ -88,12 +88,12 @@ export const playgroundColumns: PlaygroundItem[][] = [
       },
     },
     {
-      alt: "Hand-lettered phrase \"Here's to the crazy ones\" inked in black on tracing paper over a cutting mat",
+      alt: "Hand-lettered phrase \"Here's to the crazy ones\" on tracing paper pinned to a wall",
       media: {
         type: "image",
-        src: "/media/playground/crazy-ones-lettering-v2.jpg",
-        width: 2000,
-        height: 1415,
+        src: "/media/playground/showcase-dscf1443-v2.jpg",
+        width: 5037,
+        height: 3358,
       },
     },
     {

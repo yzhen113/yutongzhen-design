@@ -7,7 +7,7 @@ import { BioLink as ExternalLink } from "@/components/BioLink";
 import { Signature } from "@/components/Signature";
 import { PittsburghClock } from "@/components/PittsburghClock";
 import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader } from "@/components/SiteHeader";
+import { HeaderBio, SiteHeader } from "@/components/SiteHeader";
 import { listedProjects as projects, site, type ProjectCategory } from "@/lib/site";
 
 export type ProjectFilter = "all" | ProjectCategory;
@@ -243,7 +243,7 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
   };
   useLayoutEffect(() => {
     if (!moveFocus.current) return;
-    (collapsed ? expandButton : divider).current?.focus();
+    (collapsed ? expandButton : divider).current?.focus({ preventScroll: true });
     moveFocus.current = false;
   }, [collapsed]);
   const [resizing, setResizing] = useState(false);
@@ -262,8 +262,17 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
         data-collapsed={collapsed}
         data-resizing={resizing}
       >
+        <div className="collapsed-intro">
+          <div><NameMark /></div>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-5">
+            <HeaderBio />
+            <div className="hidden whitespace-nowrap min-[1200px]:block">
+              <PittsburghClock />
+            </div>
+          </div>
+        </div>
         <header className="collapsed-topbar">
-          <NameMark />
+          <div aria-hidden="true" />
           <nav aria-label="Primary" className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <div className="flex items-center gap-2 whitespace-nowrap">
               <Link href="/" className={filter === "product" || filter === "experience" ? "nav-link !text-[#7e7e7e]" : "nav-link"} data-active={pathname === "/"} aria-current={pathname === "/" ? "page" : undefined} onClick={switchFilter("/", true)}>Projects</Link>
@@ -280,9 +289,6 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
               <Link key={item.href} href={item.href} className="nav-link" data-active={pathname === item.href} aria-current={pathname === item.href ? "page" : undefined} onClick={switchFilter(item.href, true)}>{item.label}</Link>
             ))}
           </nav>
-          <div className="shrink-0 whitespace-nowrap">
-            <PittsburghClock />
-          </div>
           <button
             ref={expandButton}
             type="button"

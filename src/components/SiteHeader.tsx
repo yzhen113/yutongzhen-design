@@ -252,7 +252,7 @@ function MobileBar({
  * that measurement read 0 when the header first rendered hidden at desktop
  * width, so this is plain.)
  */
-function HeaderBio() {
+export function HeaderBio() {
   return (
     <div className="min-w-0">
       <div className="flex w-full max-w-[453px] flex-col gap-3 text-[14px] leading-[18.2px] tracking-[0.14px] text-foreground">
