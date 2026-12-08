@@ -139,10 +139,6 @@ const countFor = (filter: ProjectFilter) =>
     ? projects.length
     : projects.filter((project) => project.category === filter).length;
 
-function Label({ children }: { children: React.ReactNode }) {
-  return <p className="text-[#7e7e7e]">{children}</p>;
-}
-
 /**
  * Small blue icon that sits after a nav item while it's the current page
  * (see .nav-trail in globals.css). Original drawings in a 24 x 20 box.
@@ -342,9 +338,6 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <nav aria-label="Primary" className="flex flex-col gap-1">
-              <div className="mb-1.5">
-                <Label>Navigate</Label>
-              </div>
               <Link
                 href="/"
                 onClick={switchFilter("/", true)}
