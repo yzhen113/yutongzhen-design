@@ -17,7 +17,7 @@ const navItems = [
   { label: "Projects", href: "/" },
   { label: "Product", href: "/product", nested: true },
   { label: "Experience", href: "/experience", nested: true },
-  { label: "Photography", href: "/photography" },
+  { label: "Photos", href: "/photography" },
   { label: "Playground", href: "/playground" },
 ] as const;
 
