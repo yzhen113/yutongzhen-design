@@ -2,7 +2,7 @@ import Image from "next/image";
 import { pageHeadingClass } from "@/lib/pageHeading";
 
 export const metadata = {
-  title: "Yutong Zhen - Photography",
+  title: "Yutong Zhen - Photos",
   description:
     "Yutong Zhen is an interaction designer studying Design, HCI, and Physical Computing at Carnegie Mellon. Previously designing at DoorDash.",
 };
@@ -156,7 +156,7 @@ function TravelPhoto({
 export default function AboutPage() {
   return (
     <>
-      <h1 className={pageHeadingClass}>Photography</h1>
+      <h1 className={pageHeadingClass}>Photos</h1>
 
       <section>
         {/* Camera credit at the top left, above the photos. */}

@@ -278,7 +278,7 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
                 ))}
               </div>
             </div>
-            {[{ label: "Photography", href: "/photography" }, { label: "Playground", href: "/playground" }].map((item) => (
+            {[{ label: "Photos", href: "/photography" }, { label: "Playground", href: "/playground" }].map((item) => (
               <Link key={item.href} href={item.href} className="nav-link" data-active={pathname === item.href} aria-current={pathname === item.href ? "page" : undefined} onClick={switchFilter(item.href, true)}>{item.label}</Link>
             ))}
           </nav>
@@ -374,7 +374,7 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
                 data-active={section === "photography"}
                 aria-current={section === "photography" ? "page" : undefined}
               >
-                Photography
+                Photos
                 <NavIcon name="camera" />
               </Link>
               <Link
