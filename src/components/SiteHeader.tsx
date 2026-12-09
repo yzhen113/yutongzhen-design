@@ -74,10 +74,40 @@ function MobileBar({
   setMenuOpen: (value: boolean | ((v: boolean) => boolean)) => void;
 }) {
   useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = menuOpen ? "hidden" : "";
+    if (!menuOpen) return;
+    const mobile = window.matchMedia("(max-width: 669px)");
+    let unlock: (() => void) | undefined;
+    const syncLock = () => {
+      if (!mobile.matches) {
+        unlock?.();
+        unlock = undefined;
+        return;
+      }
+      if (unlock) return;
+      const body = document.body;
+      const root = document.documentElement;
+      const scrollY = window.scrollY;
+      const previous = {
+        position: body.style.position,
+        top: body.style.top,
+        width: body.style.width,
+        overflow: body.style.overflow,
+      };
+      const rootOverflow = root.style.overflow;
+      // A fixed body also locks touch scrolling in mobile Safari.
+      Object.assign(body.style, { position: "fixed", top: `-${scrollY}px`, width: "100%", overflow: "hidden" });
+      root.style.overflow = "hidden";
+      unlock = () => {
+        Object.assign(body.style, previous);
+        root.style.overflow = rootOverflow;
+        window.scrollTo({ top: scrollY, behavior: "instant" });
+      };
+    };
+    syncLock();
+    mobile.addEventListener("change", syncLock);
     return () => {
-      document.body.style.overflow = prev;
+      mobile.removeEventListener("change", syncLock);
+      unlock?.();
     };
   }, [menuOpen]);
 
@@ -90,14 +120,14 @@ function MobileBar({
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen, setMenuOpen]);
 
-  // 648px: narrower than that, the tablet bio would run past 5 + 3 lines, so
+  // 670px: narrower than that, the tablet bio would run past 5 + 3 lines, so
   // phones get the Menu instead.
   return (
-    <div className="sticky top-0 z-50 min-[648px]:hidden">
+    <div className="sticky top-0 z-50 min-h-[46px] min-[670px]:hidden">
       <div
         className={[
-          "relative z-20 flex items-center justify-between px-3 py-3",
-          menuOpen ? "bg-white" : "bg-white/70 backdrop-blur-[3px]",
+          "z-20 flex items-center justify-between px-3 py-3",
+          menuOpen ? "fixed inset-x-0 top-0 bg-white" : "relative bg-white/70 backdrop-blur-[3px]",
         ].join(" ")}
       >
         <Link
@@ -117,13 +147,17 @@ function MobileBar({
           aria-expanded={menuOpen}
           aria-label={menuOpen ? "Close menu" : "Open menu"}
         >
-          Menu
+          {menuOpen ? (
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="m4 4 10 10M14 4 4 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          ) : "Menu"}
         </button>
       </div>
 
       <div
         className={[
-          "mobile-menu-panel fixed inset-0 z-10 flex flex-col bg-white px-3 pt-14 pb-[60px]",
+          "mobile-menu-panel fixed inset-0 z-10 flex flex-col overflow-y-auto overscroll-contain bg-white px-3 pt-14 pb-[60px]",
           menuOpen
             ? "pointer-events-auto translate-y-0 opacity-100"
             : "pointer-events-none -translate-y-3 opacity-0",
@@ -170,9 +204,7 @@ function MobileBar({
               <p className="text-[#7e7e7e]">About</p>
               <p>
                 I design meaningful human experiences that integrate digital and
-                physical systems. At the moment, I&apos;m interested in
-                translating the expanding role of technology into intuitive and
-                meaningful user interfaces.
+                physical systems. At the moment, I&rsquo;m dilly-dallying through different ways of making, eating my way around the world, and figuring things out as I go.
               </p>
               <p>
                 Currently, I&apos;m studying{" "}
@@ -258,9 +290,7 @@ export function HeaderBio() {
       <div className="flex w-full max-w-[453px] flex-col gap-3 text-[14px] leading-[18.2px] tracking-[0.14px] text-foreground">
         <p>
           I design meaningful human experiences that integrate digital and
-          physical systems. At the moment, I&apos;m interested in translating
-          the expanding role of technology into intuitive and meaningful user
-          interfaces.
+          physical systems. At the moment, I&rsquo;m dilly-dallying through different ways of making, eating my way around the world, and figuring things out as I go.
         </p>
         <p>
           {/* Same links as the sidebar bio, each kept on one line with the
@@ -327,7 +357,7 @@ export function SiteHeader() {
 
   return (
     <>
-      <div className="hidden min-[648px]:block min-[1000px]:hidden">
+      <div className="hidden min-[670px]:block min-[1000px]:hidden">
         <div
           className="grid items-start gap-x-5 gap-y-2.5 px-5 pt-3"
           style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)" }}
@@ -366,11 +396,11 @@ export function SiteHeader() {
         </div>
       </div>
 
-      <div ref={sentinelRef} className="hidden h-0 min-[648px]:block min-[1000px]:hidden" aria-hidden />
+      <div ref={sentinelRef} className="hidden h-0 min-[670px]:block min-[1000px]:hidden" aria-hidden />
 
       {pinned ? (
         <div
-          className="hidden min-[648px]:block min-[1000px]:hidden"
+          className="hidden min-[670px]:block min-[1000px]:hidden"
           style={{ height: navHeight }}
           aria-hidden
         />
@@ -379,7 +409,7 @@ export function SiteHeader() {
       <div
         ref={navRef}
         className={[
-          "z-50 hidden min-[648px]:block min-[1000px]:hidden",
+          "z-50 hidden min-[670px]:block min-[1000px]:hidden",
           pinned
             ? "fixed inset-x-0 top-0 bg-white/70 backdrop-blur-[3px]"
             : "relative bg-transparent",

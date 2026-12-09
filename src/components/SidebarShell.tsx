@@ -143,7 +143,10 @@ const countFor = (filter: ProjectFilter) =>
  * Small blue icon that sits after a nav item while it's the current page
  * (see .nav-trail in globals.css). Original drawings in a 24 x 20 box.
  */
-function NavIcon({ name }: { name: "pencil" | "camera" | "spiral" }) {
+function NavIcon({ name }: { name: "clip" | "camera" | "spiral" }) {
+  // The paper clip is the favicon itself, used as a mask and filled with the
+  // link's color, so it matches the favicon exactly (see .nav-trail-clip).
+  if (name === "clip") return <span className="nav-trail nav-trail-clip" aria-hidden />;
   return (
     <svg
       className={name === "spiral" ? "nav-trail nav-trail-spiral" : "nav-trail"}
@@ -151,12 +154,7 @@ function NavIcon({ name }: { name: "pencil" | "camera" | "spiral" }) {
       fill="currentColor"
       aria-hidden
     >
-      {name === "camera" ? (
-        <path
-          fillRule="evenodd"
-          d="M3 5h3.2l1.6-2.2A1.5 1.5 0 0 1 9 2h6a1.5 1.5 0 0 1 1.2.8L17.8 5H21a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM12 6.6a4.9 4.9 0 1 0 0 9.8a4.9 4.9 0 1 0 0-9.8ZM12 8.3a3.2 3.2 0 1 0 0 6.4a3.2 3.2 0 1 0 0-6.4Z"
-        />
-      ) : name === "spiral" ? (
+      {name === "spiral" ? (
         // One curl: two half circles, then the tail sweeps over the top and
         // round to 3 o'clock, nearly a circle. Drawn in pixels, a touch taller than
         // the word's capitals.
@@ -168,11 +166,10 @@ function NavIcon({ name }: { name: "pencil" | "camera" | "spiral" }) {
           fill="none"
         />
       ) : (
-        // Pencil, point to the lower left, with the eraser cap set apart.
-        <g transform="rotate(-45 12 10)">
-          <path d="M0.5 10L4.5 7.6H20.5V12.4H4.5Z" stroke="currentColor" strokeWidth="0.6" strokeLinejoin="round" />
-          <path d="M21.7 7.6h0.6a2.4 2.4 0 0 1 0 4.8h-0.6Z" />
-        </g>
+        <path
+          fillRule="evenodd"
+          d="M3 5h3.2l1.6-2.2A1.5 1.5 0 0 1 9 2h6a1.5 1.5 0 0 1 1.2.8L17.8 5H21a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM12 6.6a4.9 4.9 0 1 0 0 9.8a4.9 4.9 0 1 0 0-9.8ZM12 8.3a3.2 3.2 0 1 0 0 6.4a3.2 3.2 0 1 0 0-6.4Z"
+        />
       )}
     </svg>
   );
@@ -311,9 +308,7 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
             <div className="flex flex-col gap-3 pt-[60px] min-[1000px]:pt-10">
               <p>
                 I design meaningful human experiences that integrate digital and
-                physical systems. At the moment, I&apos;m interested in translating
-                the expanding role of technology into intuitive and meaningful
-                user interfaces.
+                physical systems. At the moment, I&rsquo;m dilly-dallying through different ways of making, eating my way around the world, and figuring things out as I go.
               </p>
               <p>
                 {/* Each link stays on one line with the punctuation after it, so a
@@ -344,11 +339,11 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
                 className="nav-link w-fit"
                 // Blue only while showing every project; a selected filter takes the highlight.
                 data-active={section === "projects" && (filter === "all" || filter === null)}
-                // On Product or Experience the pencil stays, in black (see globals.css).
+                // On Product or Experience the paper clip stays, in black (see globals.css).
                 data-within={section === "projects"}
               >
                 Projects
-                <NavIcon name="pencil" />
+                <NavIcon name="clip" />
               </Link>
               <div className="flex flex-col gap-1 border-l border-black/10 pl-3">
                 {filters.map((item) => {
@@ -470,7 +465,7 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
         />
 
         {/* Top padding matches the 20px side margins. */}
-        <main className="sidebar-content min-w-0 min-[648px]:pt-[140px] min-[1000px]:pt-5 min-[1000px]:pb-24 min-[1000px]:pl-5">
+        <main className="sidebar-content min-w-0 min-[670px]:pt-[140px] min-[1000px]:pt-5 min-[1000px]:pb-24 min-[1000px]:pl-5">
           {children}
         </main>
       </div>
