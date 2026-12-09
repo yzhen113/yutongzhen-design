@@ -518,6 +518,16 @@ button {
   width: 13.9px;
   height: 11.5px;
 }
+/* The favicon's paper clip, cropped to its outline and drawn a little bolder
+   to match the other icons' line weight (public/nav-clip.png), used as a
+   mask so it takes the link's color. */
+.nav-trail-clip {
+  width: 11px;
+  height: 14px;
+  background-color: currentColor;
+  -webkit-mask: url("/nav-clip.png") center / contain no-repeat;
+  mask: url("/nav-clip.png") center / contain no-repeat;
+}
 @media (prefers-reduced-motion: reduce) {
   .nav-trail { transition: opacity 200ms ease; transform: translate(0, -50%); }
 }
