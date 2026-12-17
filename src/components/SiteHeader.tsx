@@ -369,15 +369,7 @@ export function SiteHeader() {
             >
               {site.name}
               <span className="pointer-events-none absolute left-[30px] top-[-32px] z-10 block h-[101px] w-[101px] overflow-visible">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/media/signature.png"
-                  alt=""
-                  width={101}
-                  height={101}
-                  className="block h-[101px] w-[101px] max-w-none object-cover"
-                  draggable={false}
-                />
+                <Signature />
               </span>
             </Link>
           </div>
