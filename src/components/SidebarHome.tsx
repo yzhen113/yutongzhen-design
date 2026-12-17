@@ -8,7 +8,7 @@ import { ProjectMorph } from "@/components/ProjectMorph";
 import { useHomeScrollMemory } from "@/components/HomeScrollMemory";
 import { filterFromPath, type ProjectFilter } from "@/components/SidebarShell";
 import { pageHeadingClass } from "@/lib/pageHeading";
-import { listedProjects as projects, type Project } from "@/lib/site";
+import { projects, type Project } from "@/lib/site";
 
 /** Order on the All view: evenly spaced, with product and experience work mixed. */
 const ALL_ORDER = [
@@ -18,6 +18,7 @@ const ALL_ORDER = [
   "/projects/turning-toward",
   "/projects/tom",
   "/projects/cmused",
+  "/projects/hybrid-exhibition-james-jean",
 ];
 
 function projectsFor(filter: ProjectFilter): Project[] {

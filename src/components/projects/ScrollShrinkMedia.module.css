@@ -1,0 +1,23 @@
+.track {
+  width: 100%;
+}
+
+.media {
+  transform-origin: center bottom;
+}
+
+.track[data-timeline="native"] {
+  view-timeline-name: --player;
+  view-timeline-inset: var(--pin-top) 0px;
+}
+
+.track[data-timeline="native"] > .media {
+  animation: shrink auto linear both;
+  animation-timeline: --player;
+  animation-range: exit 0% exit var(--travel);
+}
+
+@keyframes shrink {
+  from { transform: scale(1); }
+  to { transform: scale(var(--end-scale)); }
+}

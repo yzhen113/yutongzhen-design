@@ -1,7 +1,7 @@
 "use client";
 
 import { getSvgPath } from "figma-squircle";
-import { useId, useLayoutEffect, useRef, type ComponentPropsWithRef } from "react";
+import { useLayoutEffect, useRef, type ComponentPropsWithRef } from "react";
 
 export const CORNER_SMOOTHING = 0.6;
 
@@ -9,61 +9,56 @@ export function smoothCornerPath(width: number, height: number, radius: number) 
   return getSvgPath({ width, height, cornerRadius: radius, cornerSmoothing: CORNER_SMOOTHING });
 }
 
-/** Responsive Figma-style corners, including a border that follows the same curve. */
+/**
+ * Responsive Figma-style corners, including a border that follows the same curve.
+ *
+ * `cover` paints the area outside the curve in that color, above the content.
+ * Use it for video on a solid background: Safari snaps a video's own layer to
+ * whole pixels but not the clip around it, so on a fractional position the
+ * video pokes past the curve at the top and bottom edges. The cover hides it.
+ */
 export function SmoothCorners({
   radius = 8,
+  cover,
   ref,
   children,
   style,
   ...props
-}: ComponentPropsWithRef<"div"> & { radius?: number }) {
+}: ComponentPropsWithRef<"div"> & { radius?: number; cover?: string }) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const borderRef = useRef<HTMLDivElement>(null);
-  const cornerClipRef = useRef<SVGPathElement>(null);
-  const cornerClipId = useId();
-  const pathRef = useRef<SVGPathElement>(null);
-
+  const coverRef = useRef<SVGSVGElement>(null);
   useLayoutEffect(() => {
     const host = hostRef.current;
-    const border = borderRef.current;
-    const path = pathRef.current;
-    const cornerClip = cornerClipRef.current;
-    if (!host || !border || !path || !cornerClip || radius <= 0) return;
+    if (!host || radius <= 0) return;
     const computed = getComputedStyle(host);
     const borderWidth = parseFloat(computed.borderTopWidth) || 0;
-    const borderColor = computed.borderTopColor;
 
     const update = (width: number, height: number) => {
       if (!width || !height) return;
-      const d = smoothCornerPath(width, height, radius);
+      const scale = parseFloat(computed.getPropertyValue("--smooth-radius-scale")) || 1;
+      const cornerRadius = radius * scale;
+      const d = smoothCornerPath(width, height, cornerRadius);
       host.style.setProperty("--smooth-clip", `path('${d}')`);
       host.dataset.cornersReady = "true";
-      border.style.width = `${width}px`;
-      border.style.height = `${height}px`;
-      border.style.left = `${-borderWidth}px`;
-      border.style.top = `${-borderWidth}px`;
-      // CSS paints the straight edges. SVG only draws the four smoothed
-      // corners, avoiding Safari's uneven rasterization of long SVG strokes.
-      const inset = borderWidth;
-      const corner = Math.min(Math.ceil(radius * (1 + CORNER_SMOOTHING)) + borderWidth, width / 2, height / 2);
-      border.style.setProperty("--outline-width", `${borderWidth}px`);
-      border.style.setProperty("--outline-inset", `${inset - borderWidth / 2}px`);
-      border.style.setProperty("--outline-corner", `${corner}px`);
-      border.style.setProperty("--outline-color", borderColor);
-      cornerClip.setAttribute("d", [
-        `M0 0H${corner}V${corner}H0Z`,
-        `M${width - corner} 0H${width}V${corner}H${width - corner}Z`,
-        `M0 ${height - corner}H${corner}V${height}H0Z`,
-        `M${width - corner} ${height - corner}H${width}V${height}H${width - corner}Z`,
-      ].join(" "));
-      path.setAttribute("d", smoothCornerPath(
-        Math.max(0, width - inset * 2),
-        Math.max(0, height - inset * 2),
-        Math.max(0, radius - inset),
-      ));
-      path.setAttribute("transform", `translate(${inset} ${inset})`);
-      path.setAttribute("stroke", borderColor);
-      path.setAttribute("stroke-width", String(borderWidth));
+      const coverSvg = coverRef.current;
+      if (coverSvg) {
+        // Reach 1px past the box on every side to cover anything Safari's
+        // pixel-snapped video paints outside it.
+        coverSvg.setAttribute("viewBox", `-1 -1 ${width + 2} ${height + 2}`);
+        coverSvg.firstElementChild?.setAttribute("d", `M-1 -1H${width + 1}V${height + 1}H-1Z${d}`);
+      }
+      if (!borderWidth) return;
+
+      // Clip the media itself at the padding edge. Only the solid frame
+      // reaches the antialiased outer curve, even during the reveal zoom.
+      const inner = smoothCornerPath(
+        Math.max(0, width - 2 * borderWidth),
+        Math.max(0, height - 2 * borderWidth),
+        Math.max(0, cornerRadius - borderWidth),
+      );
+      host.style.setProperty("--smooth-inner-clip", `path('${inner}')`);
+      host.style.setProperty("--smooth-border", computed.borderTopColor);
+      host.dataset.smoothFrame = "true";
     };
     update(parseFloat(computed.width), parseFloat(computed.height));
     const observer = new ResizeObserver(([entry]) => {
@@ -74,7 +69,10 @@ export function SmoothCorners({
     return () => {
       observer.disconnect();
       delete host.dataset.cornersReady;
+      delete host.dataset.smoothFrame;
       host.style.removeProperty("--smooth-clip");
+      host.style.removeProperty("--smooth-inner-clip");
+      host.style.removeProperty("--smooth-border");
     };
   }, [radius]);
 
@@ -87,21 +85,15 @@ export function SmoothCorners({
         if (ref) ref.current = node;
       }}
       data-smooth-corners={radius > 0 ? "0.6" : undefined}
+      data-smooth-cover={cover && radius > 0 ? "" : undefined}
       style={{ ...style }}
     >
-      {children}
-      {radius > 0 && (
-        <div ref={borderRef} aria-hidden="true" className="smooth-corner-border">
-          <span className="smooth-border-top" />
-          <span className="smooth-border-right" />
-          <span className="smooth-border-bottom" />
-          <span className="smooth-border-left" />
-          <svg width="100%" height="100%">
-            <defs><clipPath id={cornerClipId}><path ref={cornerClipRef} /></clipPath></defs>
-            <g clipPath={`url(#${cornerClipId})`}><path ref={pathRef} fill="none" /></g>
-          </svg>
-        </div>
-      )}
+      <div className="smooth-corner-content">{children}</div>
+      {cover && radius > 0 ? (
+        <svg ref={coverRef} className="smooth-corner-cover" preserveAspectRatio="none" aria-hidden>
+          <path fill={cover} fillRule="evenodd" />
+        </svg>
+      ) : null}
     </div>
   );
 }
