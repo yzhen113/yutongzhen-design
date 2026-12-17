@@ -8,7 +8,7 @@ import { Signature } from "@/components/Signature";
 import { PittsburghClock } from "@/components/PittsburghClock";
 import { SiteFooter } from "@/components/SiteFooter";
 import { HeaderBio, SiteHeader } from "@/components/SiteHeader";
-import { listedProjects as projects, site, type ProjectCategory } from "@/lib/site";
+import { projects, site, type ProjectCategory } from "@/lib/site";
 
 export type ProjectFilter = "all" | ProjectCategory;
 type Section = "projects" | "photography" | "playground";
@@ -270,12 +270,14 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-2 whitespace-nowrap">
               <Link href="/" className={filter === "product" || filter === "experience" ? "nav-link !text-[#7e7e7e]" : "nav-link"} data-active={pathname === "/"} aria-current={pathname === "/" ? "page" : undefined} onClick={switchFilter("/", true)}>Projects</Link>
               <div className="topbar-project-filters flex items-center gap-1.5 text-[14px] text-[#7e7e7e]" role="group" aria-label="Project categories">
+                <span aria-hidden="true">[</span>
                 {filters.map((item, index) => (
                   <span key={item.id} className="flex items-center gap-1.5">
                     {index > 0 ? <span aria-hidden="true" className="text-black/20">|</span> : null}
                     <Link href={item.href} aria-current={filter === item.id ? "page" : undefined} onClick={switchFilter(item.href, false)}>{item.label}</Link>
                   </span>
                 ))}
+                <span aria-hidden="true">]</span>
               </div>
             </div>
             {[{ label: "Photos", href: "/photography" }, { label: "Playground", href: "/playground" }].map((item) => (

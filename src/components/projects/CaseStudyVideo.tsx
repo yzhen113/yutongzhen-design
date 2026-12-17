@@ -233,6 +233,7 @@ export function CaseStudyVideo({
 
   return (
     <SmoothCorners
+      cover="#fff"
       ref={wrapRef}
       onPointerEnter={showChrome}
       onPointerLeave={() => {
@@ -280,6 +281,7 @@ export function CaseStudyVideo({
         <button
           type="button"
           aria-label={playing ? "Pause video" : "Play video"}
+          style={fullscreen ? undefined : { scale: "var(--control-scale, 1)" }}
           onMouseDown={(event) => event.preventDefault()}
           onClick={(event) => {
             event.stopPropagation();
@@ -301,6 +303,7 @@ export function CaseStudyVideo({
         </button>
 
         <div
+          style={fullscreen ? undefined : { scale: "var(--control-scale, 1)", transformOrigin: "bottom right" }}
           className={[
             "absolute bottom-[calc(clamp(5px,0.7cqw,8px)+clamp(10px,0.9cqw,14px))] right-[clamp(12px,1cqw,18px)] flex items-center gap-[clamp(8px,1.2cqw,12px)]",
             chromeClass,

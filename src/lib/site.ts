@@ -96,7 +96,3 @@ const allProjects: Project[] = [
 export const projects = allProjects.filter(
   (project) => process.env.NODE_ENV === "development" || !project.previewOnly,
 );
-
-/** Archived: kept at its URL but no longer shown in the grid or its counts. */
-const ARCHIVED = ["/projects/hybrid-exhibition-james-jean"];
-export const listedProjects = projects.filter((project) => !ARCHIVED.includes(project.href ?? ""));

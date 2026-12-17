@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
+import styles from "./ScrollShrinkMedia.module.css";
 import { useScrollShrinkCoverSetter } from "@/components/projects/ScrollShrinkCover";
 
 /** Below this viewport width the effect is skipped and the media stays in column. */
@@ -17,11 +18,9 @@ function clamp01(value: number) {
 }
 
 /**
- * Pins the media while scrolling and interpolates it from full-bleed width down
- * to the width of the surrounding text column. The scroll distance consumed by
- * the pin equals the extra height reserved on the track. A negative margin
- * cancels the part of it not yet scrolled through, so the content below stays
- * flush against the media throughout.
+ * Keep the full-height player in flow. Scaling from the bottom removes one
+ * pixel of visible height per pixel scrolled, so the top stays pinned and
+ * the bottom travels with the next block without resizing either one.
  */
 export function ScrollShrinkMedia({
   aspect,
@@ -31,93 +30,66 @@ export function ScrollShrinkMedia({
   children: React.ReactNode;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const pinRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const setCover = useScrollShrinkCoverSetter();
-  const lastCover = useRef(0);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const host = hostRef.current;
-    const track = trackRef.current;
-    const pin = pinRef.current;
     const inner = innerRef.current;
-    if (!host || !track || !pin || !inner) return;
+    if (!host || !inner) return;
 
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const nativeTimeline =
+      CSS.supports("animation-timeline: view()") &&
+      CSS.supports("view-timeline-inset: 1px 0px") &&
+      CSS.supports("animation-range: exit 0% exit 1px");
 
-    type Metrics = {
-      trackTop: number;
-      columnWidth: number;
-      bleedWidth: number;
-      scrub: number;
+    let metrics: {
       offsetTop: number;
-    };
+      travel: number;
+      endScale: number;
+    } | null = null;
+    let covered = false;
 
-    let metrics: Metrics | null = null;
-    let frame = 0;
-
-    const publishCover = (value: number) => {
-      if (value === lastCover.current) return;
-      lastCover.current = value;
-      setCover(value);
+    const publishCover = (next: boolean) => {
+      if (next === covered) return;
+      covered = next;
+      setCover(next ? 1 : 0);
     };
 
     const reset = () => {
-      track.style.height = "";
-      track.style.marginBottom = "";
-      track.style.position = "";
-      pin.style.position = "";
-      pin.style.top = "";
-      pin.style.height = "";
+      metrics = null;
+      delete host.dataset.timeline;
+      host.style.removeProperty("--pin-top");
+      host.style.removeProperty("--travel");
+      host.style.removeProperty("--end-scale");
       inner.style.width = "";
       inner.style.marginLeft = "";
-      publishCover(0);
+      inner.style.transform = "";
+      inner.style.removeProperty("--smooth-radius-scale");
+      inner.style.removeProperty("--control-scale");
+      publishCover(false);
     };
 
-    const render = () => {
+    const onScroll = () => {
       if (!metrics) return;
-      const { trackTop, columnWidth, bleedWidth, scrub, offsetTop } = metrics;
+      const { offsetTop, travel, endScale } = metrics;
+      const rect = host.getBoundingClientRect();
+      const sr = document.querySelector("[data-case-study-sidebar]")?.getBoundingClientRect();
+      const progress = clamp01((offsetTop - rect.top) / travel);
+      const scale = 1 - (1 - endScale) * progress;
 
-      const progress = clamp01(
-        (window.scrollY - (trackTop - offsetTop)) / scrub,
-      );
-      const width = columnWidth + (bleedWidth - columnWidth) * (1 - progress);
-      const height = width / aspect;
+      if (!nativeTimeline) inner.style.transform = `scale(${scale})`;
+      // Keep the player's corner buttons at least 24px on the large player.
+      inner.style.setProperty("--control-scale", String(Math.max(1, 0.75 / scale)));
 
-      track.style.position = "relative";
-      track.style.height = `${height + scrub}px`;
-      // The track holds the scroll distance the shrink uses. Pull the content
-      // below up by the part not yet scrolled through, so it always sits right
-      // under the video instead of after an empty gap.
-      track.style.marginBottom = `${-(1 - progress) * scrub}px`;
-      pin.style.position = "sticky";
-      pin.style.top = `${offsetTop}px`;
-      pin.style.height = `${height}px`;
-      inner.style.width = `${width}px`;
-      inner.style.marginLeft = `${(columnWidth - width) / 2}px`;
-
-      const sidebar = document.querySelector("[data-case-study-sidebar]");
-      if (!sidebar) {
-        publishCover(0);
-        return;
-      }
-
-      const wide = width > columnWidth + 8;
-      const sr = sidebar.getBoundingClientRect();
-      const mr = inner.getBoundingClientRect();
-      // Start fading when the video sits just under the nav, before they overlap.
-      const fadeStart = sr.bottom + 160;
-      const approaching =
-        mr.bottom > sr.top &&
-        mr.top < fadeStart;
-      publishCover(wide && approaching ? 1 : 0);
+      const wide = (1 - progress) * travel * aspect > 8;
+      publishCover(!!sr && wide && rect.bottom > sr.top && rect.top < sr.bottom + 160);
     };
 
     const measure = () => {
-      const columnWidth = host.clientWidth;
+      const hostRect = host.getBoundingClientRect();
+      const columnWidth = hostRect.width;
       const header = document.querySelector("header");
       const headerH = header?.getBoundingClientRect().height ?? 34;
       const offsetTop = headerH + TOP_GAP;
@@ -141,51 +113,45 @@ export function ScrollShrinkMedia({
           right = Math.min(right, contentLeft + ancestor.clientWidth);
         }
       }
-      const hostRect = host.getBoundingClientRect();
       const center = hostRect.left + columnWidth / 2;
       const maxWidth = 2 * Math.min(center - left - SIDE_GAP, right - center - SIDE_GAP);
       const maxHeight = viewportHeight - offsetTop - BOTTOM_GAP;
       const bleedWidth = Math.min(maxWidth, maxHeight * aspect);
 
       if (
-        reduceMotion ||
+        reduceMotion.matches ||
         window.innerWidth < MIN_VIEWPORT ||
         bleedWidth <= columnWidth
       ) {
-        metrics = null;
         reset();
         return;
       }
 
-      // The track itself never sticks, so this stays a stable document offset.
-      const trackTop = track.getBoundingClientRect().top + window.scrollY;
-
-      metrics = {
-        trackTop,
-        columnWidth,
-        bleedWidth,
-        scrub: Math.max(360, window.innerHeight * 0.6),
-        offsetTop,
-      };
-      render();
-    };
-
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        render();
-      });
+      const travel = (bleedWidth - columnWidth) / aspect;
+      const endScale = columnWidth / bleedWidth;
+      metrics = { offsetTop, travel, endScale };
+      inner.style.width = `${bleedWidth}px`;
+      inner.style.marginLeft = `${(columnWidth - bleedWidth) / 2}px`;
+      // Build the curve once at full size so it lands at the normal column
+      // radius when the player finishes scaling down.
+      inner.style.setProperty("--smooth-radius-scale", String(1 / endScale));
+      if (nativeTimeline) {
+        host.style.setProperty("--pin-top", `${offsetTop}px`);
+        host.style.setProperty("--travel", `${travel}px`);
+        host.style.setProperty("--end-scale", String(endScale));
+        host.dataset.timeline = "native";
+      }
+      onScroll();
     };
 
     measure();
-
+    reduceMotion.addEventListener("change", measure);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", measure);
     window.visualViewport?.addEventListener("resize", measure);
 
     return () => {
-      if (frame) cancelAnimationFrame(frame);
+      reduceMotion.removeEventListener("change", measure);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", measure);
       window.visualViewport?.removeEventListener("resize", measure);
@@ -194,12 +160,8 @@ export function ScrollShrinkMedia({
   }, [aspect, setCover]);
 
   return (
-    <div ref={hostRef} className="w-full">
-      <div ref={trackRef}>
-        <div ref={pinRef}>
-          <div ref={innerRef}>{children}</div>
-        </div>
-      </div>
+    <div ref={hostRef} className={styles.track}>
+      <div ref={innerRef} className={styles.media}>{children}</div>
     </div>
   );
 }

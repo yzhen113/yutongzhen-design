@@ -1,6 +1,5 @@
 import { SmoothCorners } from "@/components/SmoothCorners";
 import { ProjectMorph } from "@/components/ProjectMorph";
-import { DasherHero } from "@/components/projects/DasherHero";
 import Image from "next/image";
 import { MediaReveal } from "@/components/MediaReveal";
 import { FullBleedFigure } from "@/components/projects/FullBleedFigure";
@@ -604,18 +603,27 @@ export default function CmuOutLoudPage() {
               </p>
             </Link>
             <Link
-              href="/projects/dasher"
+              href="/projects/hybrid-exhibition-james-jean"
               className="group block space-y-2"
             >
-              {/* Same animated metric cards as the Dasher card on the home page. */}
-              <div className="overflow-hidden">
-                <DasherHero thumbnail />
+              <div className="overflow-hidden bg-[#f5f5f5]">
+                <MediaReveal>
+                  <Image
+                    src="/media/james-jean/cover.png"
+                    alt="Hybrid Exhibition: James Jean x Hunt Institute"
+                    width={9280}
+                    height={5272}
+                    sizes="(min-width: 700px) 50vw, 100vw"
+                    quality={100}
+                    className="h-auto w-full transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                  />
+                </MediaReveal>
               </div>
               <p className="text-[14px] leading-[18.2px] tracking-[0.14px]">
-                Dasher: Building better delivery experiences
+                Hybrid Exhibition: James Jean x Hunt Institute
               </p>
               <p className="text-[14px] leading-[18.2px] tracking-[0.14px] text-foreground/70">
-                Mobile, Product, Shipped
+                Exhibition Design, XR
               </p>
             </Link>
           </div>
