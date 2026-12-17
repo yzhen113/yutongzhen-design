@@ -363,12 +363,10 @@ export default function CmuOutLoudPage() {
 
               <div className="space-y-5">
                 <Body>
-                  Fabricating several durable, human-scale cubes proved too
-                  expensive, so we looked at what the campus already provided. By
-                  using existing tables as the base, we only needed to build
-                  lightweight, slanted writing surfaces to sit on top. A student
-                  could stop, read a message, recognize something familiar, and
-                  add a response.
+                  We initially planned to build several human-scale cubes, but
+                  the cost quickly exceeded our budget. We decided to work with
+                  the existing tables on campus and built lightweight, slanted
+                  boards that students could easily read and write on.
                 </Body>
                 <Figure
                   src="/media/cmu-out-loud/process/site-map.jpg"
