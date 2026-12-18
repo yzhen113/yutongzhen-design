@@ -1183,3 +1183,39 @@ html[data-morph="filter-swap"]::view-transition-new(root) {
 .close-project-link:hover {
   color: var(--nav-active);
 }
+
+/* The clock rolls over to another city on hover, like SwiftUI's
+   contentTransition(.numericText()) (see PittsburghClock.tsx). */
+.location-clock {
+  color: var(--foreground);
+  cursor: default;
+  outline: none;
+  white-space: pre;
+  transition: color 240ms ease;
+}
+.location-clock[data-other="true"] { color: #7e7e7e; }
+.location-clock:focus-visible { outline: 2px solid var(--nav-active); outline-offset: 2px; border-radius: 4px; }
+.rolling-slot { position: relative; display: inline-block; }
+.rolling-in,
+.rolling-out {
+  display: inline-block;
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+}
+.rolling-out { position: absolute; top: 0; right: 0; }
+.rolling-text[data-direction="up"] .rolling-in { animation-name: roll-in-up; }
+.rolling-text[data-direction="up"] .rolling-out { animation-name: roll-out-up; }
+.rolling-text[data-direction="down"] .rolling-in { animation-name: roll-in-down; }
+.rolling-text[data-direction="down"] .rolling-out { animation-name: roll-out-down; }
+@keyframes roll-in-up { from { transform: translateY(35%); opacity: 0; } }
+@keyframes roll-out-up { to { transform: translateY(-35%); opacity: 0; } }
+@keyframes roll-in-down { from { transform: translateY(-35%); opacity: 0; } }
+@keyframes roll-out-down { to { transform: translateY(35%); opacity: 0; } }
+.location-city { animation: location-city-in 240ms ease both; }
+@keyframes location-city-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .location-city { animation: none; }
+  .rolling-in { animation: none; }
+  .rolling-out { display: none; }
+}
