@@ -297,7 +297,7 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
         </header>
         <aside id="site-sidebar" className="sidebar-aside hidden flex-col gap-10 pt-3 pb-12 min-[1000px]:flex min-[1000px]:sticky min-[1000px]:top-0 min-[1000px]:h-screen min-[1000px]:justify-between min-[1000px]:overflow-y-auto min-[1000px]:pb-5 min-[1000px]:-mx-3 min-[1000px]:px-3">
           <div className="flex flex-col gap-10">
-            {/* Name on the left, Pittsburgh time on the right of the same row. */}
+            {/* Name on the left, the current city and time on the right of the same row. */}
             <div className="flex items-start justify-between gap-3 whitespace-nowrap pt-[3px]">
               <NameMark />
               {sidebarWidth >= 220 ? (

@@ -8,6 +8,17 @@ export const site = {
   linkedin: "https://www.linkedin.com/in/yutongzhen",
   medium: "https://medium.com/@zhenyutongg",
   x: "https://x.com/zhenyutong",
+  /**
+   * Where Yutong is now, shown with the local time in the sidebar and the
+   * tablet header. To change it, edit both lines and push. timeZone is an IANA
+   * name, e.g. "America/Los_Angeles", "Asia/Tokyo", "Europe/London".
+   */
+  location: {
+    city: "San Francisco",
+    timeZone: "America/Los_Angeles",
+  },
+  /** Also listed, with their local times, when hovering the clock. */
+  otherLocations: [{ city: "Pittsburgh", timeZone: "America/New_York" }],
   links: {
     design:
       "https://design.cmu.edu/about-our-programs/undergraduate-degrees/environments",
