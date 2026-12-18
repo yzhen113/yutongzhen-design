@@ -204,10 +204,10 @@ function MobileBar({
               <p className="text-[#7e7e7e]">About</p>
               <p>
                 I design meaningful human experiences that integrate digital and
-                physical systems. At the moment, I&rsquo;m dilly-dallying through different ways of making, eating my way around the world, and figuring things out as I go.
+                physical systems. At the moment, I&rsquo;m dilly-dallying through different ways of making and eating my way around the world.
               </p>
               <p>
-                Currently, I&apos;m studying{" "}
+                Currently, I&rsquo;m studying{" "}
                 <a
                   className="plain-link"
                   href={site.links.design}
@@ -227,7 +227,7 @@ function MobileBar({
                 >
                   HCI
                 </a>
-                ,{" "}
+                , and{" "}
                 <a
                   className="plain-link"
                   href={site.links.physicalComputing}
@@ -245,9 +245,9 @@ function MobileBar({
                   rel="noreferrer"
                   tabIndex={menuOpen ? 0 : -1}
                 >
-                  Carnegie Mellon
+                  Carnegie Mellon University
                 </a>
-                . Previously, designing @{" "}
+                . Previously, I was designing for Dashers @{" "}
                 <a
                   className="plain-link"
                   href={site.links.doordash}
@@ -290,24 +290,25 @@ export function HeaderBio() {
       <div className="flex w-full max-w-[453px] flex-col gap-3 text-[14px] leading-[18.2px] tracking-[0.14px] text-foreground">
         <p>
           I design meaningful human experiences that integrate digital and
-          physical systems. At the moment, I&rsquo;m dilly-dallying through different ways of making, eating my way around the world, and figuring things out as I go.
+          physical systems. At the moment, I&rsquo;m dilly-dallying through different ways of making and eating my way around the world.
         </p>
         <p>
           {/* Same links as the sidebar bio, each kept on one line with the
               punctuation after it. */}
-          Currently, I&apos;m studying{" "}
+          Currently, I&rsquo;m studying{" "}
           <span className="whitespace-nowrap">
             <BioLink href={site.links.design} scribble="circle">Design</BioLink>,
           </span>{" "}
           <span className="whitespace-nowrap">
             <BioLink href={site.links.hci} scribble="circle">HCI</BioLink>,
           </span>{" "}
+          and{" "}
           <BioLink href={site.links.physicalComputing} scribble="circle">Physical Computing</BioLink>{" "}
           @{" "}
           <span className="whitespace-nowrap">
-            <BioLink href={site.links.cmu}>Carnegie Mellon</BioLink>.
+            <BioLink href={site.links.cmu} scribble="loop">Carnegie Mellon University</BioLink>.
           </span>{" "}
-          Previously, designing @{" "}
+          Previously, I was designing for Dashers @{" "}
           <span className="whitespace-nowrap">
             <BioLink href={site.links.doordash} scribble="short">DoorDash</BioLink>.
           </span>

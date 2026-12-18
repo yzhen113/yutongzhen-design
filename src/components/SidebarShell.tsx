@@ -10,6 +10,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { HeaderBio, SiteHeader } from "@/components/SiteHeader";
 import { projects, site, type ProjectCategory } from "@/lib/site";
 
+const DEFAULT_SIDEBAR_WIDTH = 340;
+
 export type ProjectFilter = "all" | ProjectCategory;
 type Section = "projects" | "photography" | "playground";
 
@@ -225,7 +227,9 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
   const section = sectionFromPath(pathname);
   const filter = filterFromPath(pathname);
   const switchFilter = useFilterSwitch(pathname);
-  const [sidebarWidth, setSidebarWidth] = useState(320);
+  // 340: wide enough that the studying line breaks into three whole phrases
+  // ("…HCI," / "Physical Computing @ Carnegie Mellon University." / "Previously…").
+  const [sidebarWidth, setSidebarWidth] = useState(DEFAULT_SIDEBAR_WIDTH);
   const [collapsed, setCollapsed] = useState(false);
   const divider = useRef<HTMLDivElement>(null);
   const expandButton = useRef<HTMLButtonElement>(null);
@@ -310,24 +314,25 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
             <div className="flex flex-col gap-3 pt-[60px] min-[1000px]:pt-10">
               <p>
                 I design meaningful human experiences that integrate digital and
-                physical systems. At the moment, I&rsquo;m dilly-dallying through different ways of making, eating my way around the world, and figuring things out as I go.
+                physical systems. At the moment, I&rsquo;m dilly-dallying through different ways of making and eating my way around the world.
               </p>
               <p>
                 {/* Each link stays on one line with the punctuation after it, so a
                     comma or period never starts a line. */}
-                Currently, I&apos;m studying{" "}
+                Currently, I&rsquo;m studying{" "}
                 <span className="whitespace-nowrap">
                   <ExternalLink href={site.links.design} scribble="circle">Design</ExternalLink>,
                 </span>{" "}
                 <span className="whitespace-nowrap">
                   <ExternalLink href={site.links.hci} scribble="circle">HCI</ExternalLink>,
                 </span>{" "}
+                and{" "}
                 <ExternalLink href={site.links.physicalComputing} scribble="circle">Physical Computing</ExternalLink>{" "}
                 @{" "}
                 <span className="whitespace-nowrap">
-                  <ExternalLink href={site.links.cmu}>Carnegie Mellon</ExternalLink>.
+                  <ExternalLink href={site.links.cmu} scribble="loop">Carnegie Mellon University</ExternalLink>.
                 </span>{" "}
-                Previously, designing @{" "}
+                Previously, I was designing for Dashers @{" "}
                 <span className="whitespace-nowrap">
                   <ExternalLink href={site.links.doordash} scribble="short">DoorDash</ExternalLink>.
                 </span>
@@ -459,7 +464,7 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
               : event.key === "ArrowRight" ? sidebarWidth + step
               : event.key === "Home" ? 180
               : event.key === "End" ? 440
-              : event.key === "Escape" ? 320 : null;
+              : event.key === "Escape" ? DEFAULT_SIDEBAR_WIDTH : null;
             if (next === null) return;
             event.preventDefault();
             resizeSidebar(next);
