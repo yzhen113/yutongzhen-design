@@ -22,6 +22,13 @@ const SCRIBBLES = {
     d: "M0.5 11.5C18 7.2 70 2.6 94 3.4C103 3.7 99 8 90 9.8C84 11 82 9.8 85 8.4C95 4 150 2.6 205 3.4C265 4.3 335 5.2 400 5.2C480 5.2 560 4.9 640 4.6",
     width: 641,
   },
+  // Traced from Yutong's drawing, for Carnegie Mellon University: a rise to a
+  // peak, a loop hanging below the line, a hairpin, then a long arc out to the
+  // right. Drawn at three-quarters height so the loop stays near the word.
+  loop: {
+    d: "M0.7 3.1C18.3 -1.3 49.8 -4 81.2 -4.2C104.8 -4.3 124.5 -3.2 132.3 -1.1C134.9 -0.1 124.5 -0.4 115.3 0.7C104.8 2.3 96.3 5.2 95.1 8C94.3 10.6 103.5 10.9 110 9.5C119.2 7.4 129.7 3.3 132.3 0.3C134.3 -1.7 138.9 -2.2 152 -2.6C165.1 -3.1 179.5 -3.2 190 -2.2C197.8 -1.5 197.8 -0.1 191.3 0.9C186 1.9 180.8 2.9 180.1 3.5C179.5 4 184.7 2.3 196.5 0.6C216.2 -1.1 248.9 -3.4 283 -3.5C320.9 -3.4 353.7 -0.7 381.2 2.5C419.2 4.8 497.8 5.4 640.6 5.4",
+    width: 641,
+  },
   // A shorter cousin for a short word: one swoop up, a single hairpin back,
   // then a long easy stroke out to the right.
   short: {

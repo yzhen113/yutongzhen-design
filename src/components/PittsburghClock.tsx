@@ -68,9 +68,11 @@ export function PittsburghClock({ showLocation = true }: { showLocation?: boolea
 
   const other = site.otherLocations[0];
   const place = showOther && other ? other : site.location;
+  // The other city reads "& Pittsburgh": also home, not a time-zone offset.
+  const cityLabel = (p: { city: string }) => (p === site.location ? p.city : `& ${p.city}`);
   const labelFor = (p: { city: string; timeZone: string }) => {
     const t = now ? formatTime(now, p.timeZone) : "";
-    return showLocation ? `${p.city}, ${t}` : t;
+    return showLocation ? `${cityLabel(p)}, ${t}` : t;
   };
   const label = labelFor(place);
   const time = now ? formatTime(now, place.timeZone) : "";
@@ -101,7 +103,7 @@ export function PittsburghClock({ showLocation = true }: { showLocation?: boolea
           {now ? (
             <>
               {/* The city simply fades in; only the time's digits roll. */}
-              {showLocation ? <span key={place.city} className="location-city">{place.city}, </span> : null}
+              {showLocation ? <span key={place.city} className="location-city">{cityLabel(place)}, </span> : null}
               <RollingText text={time} direction={showOther ? "up" : "down"} />
             </>
           ) : (

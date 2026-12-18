@@ -9,7 +9,7 @@ export function BioLink({
 }: {
   href: string;
   children: React.ReactNode;
-  scribble?: "flat" | "short" | "circle";
+  scribble?: "flat" | "short" | "loop" | "circle";
 }) {
   return (
     <a className="plain-link scribble-link" href={href} target="_blank" rel="noreferrer">
