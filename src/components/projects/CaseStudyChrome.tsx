@@ -33,21 +33,25 @@ export function CaseStudyHeader({ title }: { title: string }) {
       style={{ viewTransitionName: "case-header" }}
     >
       <div className="flex items-center px-3 py-2 min-[1200px]:px-5">
+        {/* The arrow and the title are one link, stretched to the bar's full
+            height (-my-2 py-2), so the touch target is the whole left side. */}
         <Link
           href={backHref}
           scroll={false}
           // Back to the grid the project was opened from, at the same spot (see HomeScrollMemory).
           onClick={markHomeReturn}
-          aria-label="Back"
-          className="close-project-link -ml-1 mr-1.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center"
+          aria-label={`Back, ${title}`}
+          className="close-project-link -my-2 -ml-1 flex min-w-0 items-center gap-1.5 py-2 pr-2"
         >
-          <svg width="8" height="13" viewBox="0 0 8 13" fill="none" aria-hidden>
-            <path d="M6.5 1.5L1.5 6.5l5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center">
+            <svg width="8" height="13" viewBox="0 0 8 13" fill="none" aria-hidden>
+              <path d="M6.5 1.5L1.5 6.5l5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+          <span className="min-w-0 truncate text-[14px] leading-[18.2px] tracking-[0.14px] text-foreground">
+            {title}
+          </span>
         </Link>
-        <p className="min-w-0 flex-1 truncate text-[14px] leading-[18.2px] tracking-[0.14px] text-foreground">
-          {title}
-        </p>
       </div>
     </header>
   );
