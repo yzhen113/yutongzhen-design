@@ -1193,7 +1193,7 @@ html[data-morph="filter-swap"]::view-transition-new(root) {
   cursor: default;
   outline: none;
   white-space: pre;
-  transition: color 400ms ease;
+  transition: color 600ms ease;
 }
 .location-clock[data-other="true"] { color: #7e7e7e; }
 .location-clock:focus-visible { outline: 2px solid var(--nav-active); outline-offset: 2px; border-radius: 4px; }
@@ -1201,7 +1201,7 @@ html[data-morph="filter-swap"]::view-transition-new(root) {
 .rolling-in,
 .rolling-out {
   display: inline-block;
-  animation-duration: 560ms;
+  animation-duration: 800ms;
   animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
   animation-fill-mode: both;
 }
@@ -1210,16 +1210,24 @@ html[data-morph="filter-swap"]::view-transition-new(root) {
 .rolling-text[data-direction="up"] .rolling-out { animation-name: roll-out-up; }
 .rolling-text[data-direction="down"] .rolling-in { animation-name: roll-in-down; }
 .rolling-text[data-direction="down"] .rolling-out { animation-name: roll-out-down; }
-/* A hand-off, not a crossfade: the old digit slips out and is gone by
-   about 40%, the new one appears from about 30%, so at most one is clear. */
-@keyframes roll-in-up { 0%, 30% { transform: translateY(45%); opacity: 0; filter: blur(1px); } 100% { filter: blur(0); } }
-@keyframes roll-out-up { 40%, 100% { transform: translateY(-45%); opacity: 0; filter: blur(1px); } }
-@keyframes roll-in-down { 0%, 30% { transform: translateY(-45%); opacity: 0; filter: blur(1px); } 100% { filter: blur(0); } }
-@keyframes roll-out-down { 40%, 100% { transform: translateY(45%); opacity: 0; filter: blur(1px); } }
-.location-city { animation: location-city-in 400ms ease both; }
-@keyframes location-city-in { from { opacity: 0; } }
+/* A hand-off: the old digit slips out and is gone by 45%, the new one appears
+   from 25%. They cross only while both are faint, so the slot never goes
+   blank and two clear digits never overlap. */
+@keyframes roll-in-up { 0%, 25% { transform: translateY(45%); opacity: 0; filter: blur(1px); } 100% { filter: blur(0); } }
+@keyframes roll-out-up { 45%, 100% { transform: translateY(-45%); opacity: 0; filter: blur(1px); } }
+@keyframes roll-in-down { 0%, 25% { transform: translateY(-45%); opacity: 0; filter: blur(1px); } 100% { filter: blur(0); } }
+@keyframes roll-out-down { 45%, 100% { transform: translateY(45%); opacity: 0; filter: blur(1px); } }
+/* The city hands off rather than crossfades: the old name softly fades and
+   blurs out first, then the new one fades and sharpens in, so the two names
+   never sit on top of each other. */
+.fading-slot { position: relative; display: inline-block; }
+.fading-in { animation: clock-fade-in 700ms ease-out both; }
+.fading-out { position: absolute; top: 0; right: 0; animation: clock-fade-out 700ms ease-in both; pointer-events: none; }
+@keyframes clock-fade-out { 40%, 100% { opacity: 0; filter: blur(2px); } }
+@keyframes clock-fade-in { 0%, 40% { opacity: 0; filter: blur(2px); } 100% { opacity: 1; filter: blur(0); } }
 @media (prefers-reduced-motion: reduce) {
-  .location-city { animation: none; }
+  .fading-in { animation: none; }
+  .fading-out { display: none; }
   .rolling-in { animation: none; }
   .rolling-out { display: none; }
 }
