@@ -267,7 +267,9 @@ button {
 .link-scribble path.link-scribble__probe {
   stroke: none;
 }
-.scribble-link:hover .link-scribble path,
+/* Hover only, not while text is highlighted: dragging a selection across the
+   bio passes over its links (see src/lib/textSelection.ts). */
+:root:not([data-text-selected]) .scribble-link:hover .link-scribble path,
 .scribble-link:focus-visible .link-scribble path {
   stroke-dashoffset: 0;
 }
@@ -294,7 +296,7 @@ button {
   stroke-dashoffset: 1;
   transition: stroke-dashoffset 520ms cubic-bezier(0.45, 0.05, 0.4, 1);
 }
-.scribble-link:hover .link-circle path,
+:root:not([data-text-selected]) .scribble-link:hover .link-circle path,
 .scribble-link:focus-visible .link-circle path {
   stroke-dashoffset: 0;
 }

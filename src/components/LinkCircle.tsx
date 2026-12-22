@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { watchTextSelection } from "@/lib/textSelection";
 
 /**
  * The nav's hand-drawn loop, stretched around a whole word and drawn on when
@@ -34,6 +35,7 @@ export function LinkCircle() {
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
 
   useLayoutEffect(() => {
+    watchTextSelection();
     const link = ref.current?.closest("a");
     if (!link) return;
     const update = () => {
