@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import { watchTextSelection } from "@/lib/textSelection";
 
 /**
  * Hand-drawn underline that strokes on when its link is hovered, drawn at one
@@ -47,6 +48,7 @@ export function LinkScribble({ variant = "long" }: { variant?: keyof typeof SCRI
   const { d, width } = SCRIBBLES[variant];
 
   useLayoutEffect(() => {
+    watchTextSelection();
     const path = pathRef.current;
     // Measured on a twin without `pathLength`: Safari reports lengths in
     // pathLength units, which would make the whole scribble draw.

@@ -247,7 +247,7 @@ function MobileBar({
                 >
                   Carnegie Mellon University
                 </a>
-                . Previously, I was designing for Dashers @{" "}
+                . Previously, designing the Dasher app @{" "}
                 <a
                   className="plain-link"
                   href={site.links.doordash}
@@ -308,7 +308,7 @@ export function HeaderBio() {
           <span className="whitespace-nowrap">
             <BioLink href={site.links.cmu} scribble="loop">Carnegie Mellon University</BioLink>.
           </span>{" "}
-          Previously, I was designing for Dashers @{" "}
+          Previously, designing the Dasher app @{" "}
           <span className="whitespace-nowrap">
             <BioLink href={site.links.doordash} scribble="short">DoorDash</BioLink>.
           </span>
