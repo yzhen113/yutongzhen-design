@@ -49,15 +49,57 @@ function RollingText({ text, direction }: { text: string; direction: "up" | "dow
 }
 
 /**
+ * A label that hands off when it changes: the old text fades out in place,
+ * then the new one fades in (timing in globals.css), so they never overlap.
+ */
+function FadingText({ text }: { text: string }) {
+  const [state, setState] = useState({ current: text, previous: text, version: 0 });
+  if (text !== state.current) {
+    setState({ current: text, previous: state.current, version: state.version + 1 });
+  }
+  const { current, previous, version } = state;
+  if (version === 0) return <span>{current}</span>;
+  return (
+    <span key={version} className="fading-slot">
+      <span className="fading-in">{current}</span>
+      <span className="fading-out" aria-hidden>{previous}</span>
+    </span>
+  );
+}
+
+// How long a switch takes to play out (the digit roll, see globals.css). A
+// switch is never reversed sooner, so a quick in-and-out can't cut it off
+// halfway and leave a mismatched city and time.
+const SWITCH_MS = 820;
+// How long the pointer must rest on the clock before it switches, so brushing
+// past its edge doesn't set it off.
+const HOVER_INTENT_MS = 90;
+
+/**
  * The city and local time from site.location in src/lib/site.ts (the name
  * predates the setting). Hovering, focusing or tapping it switches to the
- * first of site.otherLocations, in grey: the city fades, the time's digits
- * roll. It switches back when let go.
+ * first of site.otherLocations, in grey: the city fades over, the time's
+ * digits roll. It switches back when let go.
  */
 export function PittsburghClock({ showLocation = true }: { showLocation?: boolean }) {
   const [now, setNow] = useState<Date | null>(null);
+  // What the pointer (or a tap or focus) asks for, and what is shown: the
+  // shown state follows the wanted one, paced by SWITCH_MS and HOVER_INTENT_MS.
+  const [wantOther, setWantOther] = useState(false);
   const [showOther, setShowOther] = useState(false);
   const lastPointer = useRef("mouse");
+  const lastSwitch = useRef(0);
+
+  useEffect(() => {
+    if (wantOther === showOther) return;
+    const sinceSwitch = performance.now() - lastSwitch.current;
+    const wait = Math.max(wantOther ? HOVER_INTENT_MS : 0, SWITCH_MS - sinceSwitch);
+    const id = window.setTimeout(() => {
+      lastSwitch.current = performance.now();
+      setShowOther(wantOther);
+    }, wait);
+    return () => window.clearTimeout(id);
+  }, [wantOther, showOther]);
 
   useEffect(() => {
     const tick = () => setNow(new Date());
@@ -84,12 +126,12 @@ export function PittsburghClock({ showLocation = true }: { showLocation?: boolea
       tabIndex={other ? 0 : undefined}
       aria-label={label}
       onPointerDown={(event) => (lastPointer.current = event.pointerType)}
-      onPointerEnter={(event) => event.pointerType === "mouse" && setShowOther(true)}
-      onPointerLeave={(event) => event.pointerType === "mouse" && setShowOther(false)}
+      onPointerEnter={(event) => event.pointerType === "mouse" && setWantOther(true)}
+      onPointerLeave={(event) => event.pointerType === "mouse" && setWantOther(false)}
       // Touch has no hover: a tap flips it, another tap or a tap elsewhere flips it back.
-      onClick={() => lastPointer.current !== "mouse" && setShowOther((v) => !v)}
-      onFocus={() => lastPointer.current === "mouse" && setShowOther(true)}
-      onBlur={() => setShowOther(false)}
+      onClick={() => lastPointer.current !== "mouse" && setWantOther((v) => !v)}
+      onFocus={() => lastPointer.current === "mouse" && setWantOther(true)}
+      onBlur={() => setWantOther(false)}
     >
       {/* Both labels sit invisibly in the same cell, so the box keeps the
           wider one's width and the hover area never shifts under the pointer. */}
@@ -102,8 +144,8 @@ export function PittsburghClock({ showLocation = true }: { showLocation?: boolea
         <span className="col-start-1 row-start-1">
           {now ? (
             <>
-              {/* The city simply fades in; only the time's digits roll. */}
-              {showLocation ? <span key={place.city} className="location-city">{cityLabel(place)}, </span> : null}
+              {/* The city fades over; only the time's digits roll. */}
+              {showLocation ? <FadingText text={`${cityLabel(place)}, `} /> : null}
               <RollingText text={time} direction={showOther ? "up" : "down"} />
             </>
           ) : (
